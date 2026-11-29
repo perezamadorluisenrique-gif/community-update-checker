@@ -7,6 +7,7 @@ import { formatAge } from './src/health.ts';
 import { SNOOZE_DAYS } from './src/holds.ts';
 import { t } from './src/i18n.ts';
 import type { HealthFlag } from './src/health.ts';
+import { notInstalled, openHub } from './src/more-hub.ts';
 import { neutralizeNotes } from './src/notes.ts';
 import { healthConcerns } from './src/report.ts';
 import type { PluginReport } from './src/report.ts';
@@ -42,6 +43,10 @@ export interface Host {
   updateTheme(report: ThemeReport): Promise<boolean>;
   updateAllThemes(): Promise<void>;
   setThemeHold(name: string, change: ThemeHoldChange): Promise<void>;
+  /** Ids of the plugins installed in the vault, enabled or not; empty when Obsidian does not say. */
+  installedIds(): Set<string>;
+  /** Whether to list the author's other plugins at the bottom. */
+  showMore: boolean;
 }
 
 const flagText = (flag: HealthFlag): string =>
@@ -191,6 +196,26 @@ export class UpdatesView extends ItemView {
     }, t('view.healthEmpty'));
 
     this.rollbackSection(root, reports.filter((r) => r.repo));
+    this.moreSection(root);
+  }
+
+  /**
+   * A closed list of the author's other plugins that are not installed. Fixed list, no network;
+   * a button only opens that plugin's page in Obsidian. Turned off with a setting.
+   */
+  private moreSection(root: HTMLElement) {
+    if (!this.host.showMore) return;
+    const have = this.host.installedIds();
+    const items = notInstalled(have);
+    if (!items.length) return;
+    const details = root.createDiv({ cls: 'puc-section' }).createEl('details', { cls: 'puc-more' });
+    details.createEl('summary', { text: t('view.more', { count: items.length }) });
+    for (const p of items) {
+      const line = details.createDiv({ cls: 'puc-row' });
+      line.createDiv({ cls: 'puc-name', text: p.name });
+      line.createDiv({ cls: 'puc-note', text: p.desc });
+      line.createDiv({ cls: 'puc-actions' }).createEl('button', { text: t('view.moreView') }).addEventListener('click', () => openHub(p.id));
+    }
   }
 
   /**

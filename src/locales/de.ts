@@ -171,6 +171,10 @@ const de: Messages = {
   'view.themeIgnored': "Diese Version wird ignoriert.",
   'setting.checkThemes.name': "Auch Themes prüfen",
   'setting.checkThemes.desc': "Sucht auch nach Updates für die in diesem Vault installierten Community-Themes, so wie Obsidian selbst, und listet sie in einem eigenen Abschnitt.",
+  'view.more': "Weitere Plugins von Siulved54 ({count} nicht installiert)",
+  'view.moreView': "Ansehen",
+  'setting.showMore.name': "Weitere Plugins des Autors anzeigen",
+  'setting.showMore.desc': "Fügt am Ende der Update-Ansicht eine eingeklappte Liste der anderen Plugins des Autors hinzu. Die Liste ist fest im Plugin enthalten: Es wird nichts aus dem Internet geladen und nichts installiert.",
 };
 
 export default de;

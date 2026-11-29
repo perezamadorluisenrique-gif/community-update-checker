@@ -167,6 +167,10 @@ const zh: Messages = {
   'view.themeIgnored': "已忽略此版本。",
   'setting.checkThemes.name': "同时检查主题",
   'setting.checkThemes.desc': "同时以与 Obsidian 相同的方式检查此仓库中已安装的社区主题的更新，并在单独的区域中列出。",
+  'view.more': "Siulved54 的更多插件（未安装 {count} 个）",
+  'view.moreView': "查看",
+  'setting.showMore.name': "显示作者的更多插件",
+  'setting.showMore.desc': "在更新视图底部添加一个折叠的作者其他插件列表。列表固定在插件内：不会从网络加载任何内容，也不会安装任何东西。",
 };
 
 export default zh;

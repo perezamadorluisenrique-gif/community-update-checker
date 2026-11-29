@@ -168,6 +168,10 @@ const ja: Messages = {
   'view.themeIgnored': "このバージョンは無視されています。",
   'setting.checkThemes.name': "テーマもチェックする",
   'setting.checkThemes.desc': "この保管庫にインストールされたコミュニティテーマの更新も Obsidian と同じ方法で確認し、専用のセクションに表示します。",
+  'view.more': "Siulved54 のその他のプラグイン（未インストール {count} 件）",
+  'view.moreView': "表示",
+  'setting.showMore.name': "作者のその他のプラグインを表示",
+  'setting.showMore.desc': "更新ビューの末尾に、作者の他のプラグインの折りたたみリストを追加します。リストはプラグインに固定で含まれており、インターネットからの読み込みもインストールも行いません。",
 };
 
 export default ja;
