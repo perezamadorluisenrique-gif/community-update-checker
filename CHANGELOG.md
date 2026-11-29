@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.8.1
+
+- Phones: the folding headings in the update view (including "More plugins by the author") are now at least 32 px tall, so they are easy to tap.
+
 ## 0.8.0
 
 - New: a closed list at the bottom of the update view with the author's other plugins that you have not installed, each with a **View** button that opens its page in Obsidian. It is a fixed list inside the plugin: nothing is loaded from the internet and nothing is installed. Turn it off with **Show more plugins by the author**.
