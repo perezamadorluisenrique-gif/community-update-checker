@@ -27,3 +27,8 @@
 .puc-back svg { width: 16px; height: 16px; }
 .puc-inspect { font-size: var(--font-ui-smaller); }
 .puc-more summary { cursor: pointer; font-weight: var(--font-semibold); color: var(--text-muted); }
+
+/* Phones: make the folding headings easy to tap (at least 32 px tall). */
+.is-mobile .puc-more summary,
+.is-mobile .puc-notes summary,
+.is-mobile .puc-rollback summary { min-height: 32px; display: flex; align-items: center; }
