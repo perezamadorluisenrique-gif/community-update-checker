@@ -171,6 +171,10 @@ const es: Messages = {
   'view.themeIgnored': "Esta versión se ignora.",
   'setting.checkThemes.name': "Comprobar también los temas",
   'setting.checkThemes.desc': "Busca también actualizaciones de los temas de la comunidad instalados en esta bóveda, igual que Obsidian, y los muestra en su propia sección.",
+  'view.more': "Más plugins de Siulved54 ({count} sin instalar)",
+  'view.moreView': "Ver",
+  'setting.showMore.name': "Mostrar más plugins del autor",
+  'setting.showMore.desc': "Añade al final de la vista de actualizaciones una lista plegada con los demás plugins del autor. Es una lista fija dentro del plugin: no se carga nada de internet ni se instala nada.",
 };
 
 export default es;

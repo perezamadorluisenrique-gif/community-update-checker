@@ -168,6 +168,10 @@ const ko: Messages = {
   'view.themeIgnored': "이 버전은 무시됩니다.",
   'setting.checkThemes.name': "테마도 확인",
   'setting.checkThemes.desc': "이 보관소에 설치된 커뮤니티 테마의 업데이트도 Obsidian과 같은 방식으로 확인하고 별도 섹션에 표시합니다.",
+  'view.more': "Siulved54의 다른 플러그인(미설치 {count}개)",
+  'view.moreView': "보기",
+  'setting.showMore.name': "작성자의 다른 플러그인 표시",
+  'setting.showMore.desc': "업데이트 보기 하단에 작성자의 다른 플러그인 목록을 접힌 상태로 추가합니다. 플러그인에 고정된 목록이며 인터넷에서 불러오거나 설치하는 것은 없습니다.",
 };
 
 export default ko;

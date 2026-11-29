@@ -26,3 +26,4 @@
 .puc-flag-installed { color: var(--text-accent); }
 .puc-back svg { width: 16px; height: 16px; }
 .puc-inspect { font-size: var(--font-ui-smaller); }
+.puc-more summary { cursor: pointer; font-weight: var(--font-semibold); color: var(--text-muted); }

@@ -59,6 +59,7 @@ Nothing about your vault, notes or settings is sent. The requests do reveal your
 | Wait before offering an update | off | Days since Update Radar first saw the release: 1, 3, 7, 14 or 30. Off offers it at once. |
 | Show the update count in the status bar | on | Hidden at zero. Not shown on mobile. |
 | Include pre-releases when installing an earlier version | off | Also lists pre-releases. Drafts are never listed. |
+| Show more plugins by the author | on | Lists, closed, the author's other plugins you have not installed at the bottom of the update view. See **More plugins by Siulved54** below. |
 | Check themes too | on | Also checks the community themes installed in the vault. Nothing is requested for themes when none is installed. |
 
 ## Extension API
@@ -100,6 +101,8 @@ Registering the same `id` again replaces the earlier registration. Everything an
 In Obsidian, open **Settings → Community plugins → Browse** and search for "Update Radar".
 
 ## More plugins by Siulved54
+
+This plugin shows static, text-only suggestions of the author's other free plugins in its own interface: three in its settings and, at the bottom of the update view, a closed list of the ones you have not installed (**Show more plugins by the author** turns that list off). The list is part of the plugin: no ads are loaded from the internet, nothing is tracked and nothing is installed. A **View** button only opens that plugin's page in Obsidian when you click it.
 
 | Plugin | What it does | Source |
 | --- | --- | --- |

@@ -174,6 +174,10 @@ const en = {
   'view.themeIgnored': "This version is ignored.",
   'setting.checkThemes.name': "Check themes too",
   'setting.checkThemes.desc': "Also looks for updates to the community themes installed in this vault, the same way Obsidian does, and lists them in their own section.",
+  'view.more': "More plugins by Siulved54 ({count} not installed)",
+  'view.moreView': "View",
+  'setting.showMore.name': "Show more plugins by the author",
+  'setting.showMore.desc': "Adds a closed, collapsible list of the author's other plugins at the bottom of the update view. It is a fixed list inside the plugin: nothing is loaded from the internet and nothing is installed.",
 } as const;
 
 export default en;

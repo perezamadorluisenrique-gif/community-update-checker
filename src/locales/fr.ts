@@ -171,6 +171,10 @@ const fr: Messages = {
   'view.themeIgnored': "Cette version est ignorée.",
   'setting.checkThemes.name': "Vérifier aussi les thèmes",
   'setting.checkThemes.desc': "Cherche aussi les mises à jour des thèmes de la communauté installés dans ce coffre, comme le fait Obsidian, et les affiche dans leur propre section.",
+  'view.more': "Autres plugins de Siulved54 ({count} non installés)",
+  'view.moreView': "Voir",
+  'setting.showMore.name': "Afficher d'autres plugins de l'auteur",
+  'setting.showMore.desc': "Ajoute en bas de la vue des mises à jour une liste repliée des autres plugins de l'auteur. C'est une liste fixe dans le plugin : rien n'est chargé depuis Internet et rien n'est installé.",
 };
 
 export default fr;

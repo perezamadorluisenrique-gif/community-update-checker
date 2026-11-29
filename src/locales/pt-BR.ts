@@ -171,6 +171,10 @@ const ptBR: Messages = {
   'view.themeIgnored': "Esta versão é ignorada.",
   'setting.checkThemes.name': "Verificar também os temas",
   'setting.checkThemes.desc': "Também procura atualizações dos temas da comunidade instalados neste cofre, do mesmo jeito que o Obsidian, e os lista numa seção própria.",
+  'view.more': "Mais plugins do Siulved54 ({count} não instalados)",
+  'view.moreView': "Ver",
+  'setting.showMore.name': "Mostrar mais plugins do autor",
+  'setting.showMore.desc': "Adiciona no fim da visão de atualizações uma lista recolhida com os outros plugins do autor. É uma lista fixa dentro do plugin: nada é carregado da internet e nada é instalado.",
 };
 
 export default ptBR;

@@ -46,11 +46,13 @@ interface Settings {
   includePrereleases: boolean;
   /** Also check the installed community themes. */
   checkThemes: boolean;
+  /** List the author's other plugins at the bottom of the update view. */
+  showMore: boolean;
   /** Ignored versions, snoozes and the wait clock of themes, keyed by theme name. */
   themeHolds: ThemeHolds;
 }
 
-const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, snoozed: {}, seen: {}, minAgeDays: 0, lastChecked: 0, includePrereleases: false, checkThemes: true, themeHolds: { ignored: {}, snoozed: {}, seen: {} } };
+const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, snoozed: {}, seen: {}, minAgeDays: 0, lastChecked: 0, includePrereleases: false, checkThemes: true, showMore: true, themeHolds: { ignored: {}, snoozed: {}, seen: {} } };
 
 /** What we keep of the directory between runs: only the installed plugins, so the file stays small. */
 interface DirectoryCache {
@@ -74,6 +76,14 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
   private releases = new Map<string, ReleaseInfo | null>();
   /** Installed themes as the last check saw them. Kept apart from `reports`: the extension API is about plugins only. */
   themeReports: ThemeReport[] = [];
+
+  get showMore(): boolean {
+    return this.settings.showMore;
+  }
+
+  installedIds(): Set<string> {
+    return new Set((listInstalled(this.app) ?? []).map((p) => p.id));
+  }
   private themeDirectory: { fetchedAt: number; entries: Map<string, ThemeEntry> } | null = null;
   private extensions = createExtensions((message, error) => console.warn(message, error), { set: (fn, ms) => window.setTimeout(fn, ms), clear: (handle) => window.clearTimeout(handle as number) });
   /** What other plugins use: `app.plugins.getPlugin('update-radar').api`. Null while unloaded. */
@@ -113,6 +123,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       minAgeDays: parseMinAgeDays(data?.minAgeDays),
       themeHolds: parseThemeHolds(data?.themeHolds, Date.now()),
       checkThemes: data?.checkThemes !== false,
+      showMore: data?.showMore !== false,
     };
     this.cache = data?.cache ?? null;
 
@@ -166,6 +177,10 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       this.statusEl.remove();
       this.statusEl = null;
     }
+    this.refreshUi();
+  }
+
+  refreshViews() {
     this.refreshUi();
   }
 
@@ -756,6 +771,7 @@ const TEXT = {
   statusBar: { name: t('setting.statusBar.name'), desc: t('setting.statusBar.desc') },
   includePrereleases: { name: t('setting.includePrereleases.name'), desc: t('setting.includePrereleases.desc') },
   checkThemes: { name: t('setting.checkThemes.name'), desc: t('setting.checkThemes.desc') },
+  showMore: { name: t('setting.showMore.name'), desc: t('setting.showMore.desc') },
 };
 
 class UpdateCheckerSettingTab extends PluginSettingTab {
@@ -778,6 +794,7 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
       { ...TEXT.statusBar, control: { type: 'toggle', key: 'statusBar', defaultValue: DEFAULT_SETTINGS.statusBar } },
       { ...TEXT.includePrereleases, control: { type: 'toggle', key: 'includePrereleases', defaultValue: DEFAULT_SETTINGS.includePrereleases } },
       { ...TEXT.checkThemes, control: { type: 'toggle', key: 'checkThemes', defaultValue: DEFAULT_SETTINGS.checkThemes } },
+      { ...TEXT.showMore, control: { type: 'toggle', key: 'showMore', defaultValue: DEFAULT_SETTINGS.showMore } },
       ...(moreDefinitions() as SettingDefinitionItem[]),
     ];
   }
@@ -792,6 +809,7 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
     await this.plugin.saveSettings();
     if (key === 'minAgeDays') this.plugin.rebuildKeepingRemotes();
     if (key === 'statusBar') this.plugin.applyStatusBar();
+    if (key === 'showMore') this.plugin.refreshViews();
     if (key === 'checkThemes' && !value) {
       this.plugin.themeReports = [];
       this.plugin.rebuildThemes();
@@ -842,6 +860,11 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
       .setName(TEXT.checkThemes.name)
       .setDesc(TEXT.checkThemes.desc)
       .addToggle((t) => t.setValue(this.plugin.settings.checkThemes).onChange((v) => this.setControlValue('checkThemes', v)));
+
+    new Setting(containerEl)
+      .setName(TEXT.showMore.name)
+      .setDesc(TEXT.showMore.desc)
+      .addToggle((t) => t.setValue(this.plugin.settings.showMore).onChange((v) => this.setControlValue('showMore', v)));
 
     renderMore(this.containerEl, (el) => new Setting(el));
   }
