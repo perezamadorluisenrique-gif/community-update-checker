@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['main.js', 'tools/**', 'tests/corpus/.cache/**', 'esbuild.config.mjs', 'version-bump.mjs', 'eslint.config.mjs', '.github/**'],
+    ignores: ['main.js', 'esbuild.config.mjs', 'version-bump.mjs', 'eslint.config.mjs', '.github/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
