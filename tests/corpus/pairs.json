@@ -1,0 +1,1382 @@
+{
+  "pairs": [
+    {
+      "id": "obsidian-excalidraw-plugin",
+      "repo": "zsviczian/obsidian-excalidraw-plugin",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "2.29.3",
+        "main": {
+          "url": "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/download/2.29.3/main.js",
+          "sha256": "9b77d804ddc8eeb559056c5ec280b0514f603560502f7968b19cb87ed1a72203",
+          "bytes": 4843758
+        },
+        "manifest": {
+          "url": "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/download/2.29.3/manifest.json",
+          "sha256": "222d3644bb78560d7f48573efefa93eba2f60f33315d441bbc5d2e7e63bac0f4",
+          "bytes": 470
+        }
+      },
+      "after": {
+        "tag": "2.29.4",
+        "main": {
+          "url": "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/download/2.29.4/main.js",
+          "sha256": "dcc03cd987d038b408e287c387c012874006c89f194cf822118842a73faa0dd5",
+          "bytes": 4883111
+        },
+        "manifest": {
+          "url": "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/download/2.29.4/manifest.json",
+          "sha256": "ea355271a624206630e1160aa947365fd10b07cfb03060ba38752f3a23e54161",
+          "bytes": 470
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "dataview",
+      "repo": "blacksmithgu/obsidian-dataview",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "0.5.68",
+        "main": {
+          "url": "https://github.com/blacksmithgu/obsidian-dataview/releases/download/0.5.68/main.js",
+          "sha256": "794e9eaede73920bb8d54b0eda4f5de2182d698cc638774500f24f14bcd4da0b",
+          "bytes": 2377639
+        },
+        "manifest": {
+          "url": "https://github.com/blacksmithgu/obsidian-dataview/releases/download/0.5.68/manifest.json",
+          "sha256": "9235db47112da81b85591c79ecb9ae2574e5e72207056e976472f90616286185",
+          "bytes": 357
+        }
+      },
+      "after": {
+        "tag": "0.5.70",
+        "main": {
+          "url": "https://github.com/blacksmithgu/obsidian-dataview/releases/download/0.5.70/main.js",
+          "sha256": "6bb1cf7010afad830e73575fca0e2bfbd3279c562e3d9d24f2d2f45161eb7d00",
+          "bytes": 2377634
+        },
+        "manifest": {
+          "url": "https://github.com/blacksmithgu/obsidian-dataview/releases/download/0.5.70/manifest.json",
+          "sha256": "9235db47112da81b85591c79ecb9ae2574e5e72207056e976472f90616286185",
+          "bytes": 357
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "obsidian-tasks-plugin",
+      "repo": "obsidian-tasks-group/obsidian-tasks",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "8.6.0",
+        "main": {
+          "url": "https://github.com/obsidian-tasks-group/obsidian-tasks/releases/download/8.6.0/main.js",
+          "sha256": "500f8106d05ddb483bbfec135cac7948022bf6ba7386d1851b28f4d087866e8f",
+          "bytes": 1051096
+        },
+        "manifest": {
+          "url": "https://github.com/obsidian-tasks-group/obsidian-tasks/releases/download/8.6.0/manifest.json",
+          "sha256": "2efc88df9e973247360d486b420791c266c8824516919303b948d0192e159127",
+          "bytes": 518
+        }
+      },
+      "after": {
+        "tag": "8.7.0",
+        "main": {
+          "url": "https://github.com/obsidian-tasks-group/obsidian-tasks/releases/download/8.7.0/main.js",
+          "sha256": "05e9873a1e9f5e15fb72c267acace78a842e85513a95b0fd7b66d468c58ecb7f",
+          "bytes": 1088363
+        },
+        "manifest": {
+          "url": "https://github.com/obsidian-tasks-group/obsidian-tasks/releases/download/8.7.0/manifest.json",
+          "sha256": "cd6775f25e2493ed29f3bae87cd6aef6285fbc191b7e45402d841446c5565e95",
+          "bytes": 518
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "copilot",
+      "repo": "logancyang/obsidian-copilot",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "4.0.20",
+        "main": {
+          "url": "https://github.com/logancyang/obsidian-copilot/releases/download/4.0.20/main.js",
+          "sha256": "dced23553071534303d0663e76b9c5efaa75224659970e1b920bfcfd1b5204d6",
+          "bytes": 5379846
+        },
+        "manifest": {
+          "url": "https://github.com/logancyang/obsidian-copilot/releases/download/4.0.20/manifest.json",
+          "sha256": "8e13c8f8642e2e74905ea22fe3831deb0346b07fda1c52ee252cffd84ed6ab9a",
+          "bytes": 519
+        }
+      },
+      "after": {
+        "tag": "4.1.0",
+        "main": {
+          "url": "https://github.com/logancyang/obsidian-copilot/releases/download/4.1.0/main.js",
+          "sha256": "28307a5be14a9d834c0b0581ee7bed1a1837787d389fa41770511286b9347963",
+          "bytes": 5505169
+        },
+        "manifest": {
+          "url": "https://github.com/logancyang/obsidian-copilot/releases/download/4.1.0/manifest.json",
+          "sha256": "f13c3088bd6c8a5817d8a85a3da37e31fcf573a571d1f17c499412ff51dc2c40",
+          "bytes": 518
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [
+          "mcp.podwise.ai"
+        ],
+        "manifest": []
+      }
+    },
+    {
+      "id": "obsidian-git",
+      "repo": "vinzent03/obsidian-git",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "2.43.0",
+        "main": {
+          "url": "https://github.com/vinzent03/obsidian-git/releases/download/2.43.0/main.js",
+          "sha256": "58beb0981875c672fc83350e3b1f20db6ca1df3ca2047a25f49190b1e31e2443",
+          "bytes": 818811
+        },
+        "manifest": {
+          "url": "https://github.com/vinzent03/obsidian-git/releases/download/2.43.0/manifest.json",
+          "sha256": "4f3450f3201f02e2e1e8bf2a8730bfc837cf42a25db991bb5d93056d17093951",
+          "bytes": 356
+        }
+      },
+      "after": {
+        "tag": "2.44.0",
+        "main": {
+          "url": "https://github.com/vinzent03/obsidian-git/releases/download/2.44.0/main.js",
+          "sha256": "9551342c59faeae3b9b991227e5cbcf6c3e3bc8ddb8f6576fb54c9603af57d74",
+          "bytes": 853722
+        },
+        "manifest": {
+          "url": "https://github.com/vinzent03/obsidian-git/releases/download/2.44.0/manifest.json",
+          "sha256": "5e00a9693bb8d5b8d4f8f16f86192fdff82cb79f862db34615e59d1fe2bcb069",
+          "bytes": 356
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "table-editor-obsidian",
+      "repo": "tgrosinger/advanced-tables-obsidian",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "0.23.1",
+        "main": {
+          "url": "https://github.com/tgrosinger/advanced-tables-obsidian/releases/download/0.23.1/main.js",
+          "sha256": "cf5dd4ddbddebef68cc99cd93a883e33895c7f123d04bc5d1106ea6e338ba791",
+          "bytes": 272036
+        },
+        "manifest": {
+          "url": "https://github.com/tgrosinger/advanced-tables-obsidian/releases/download/0.23.1/manifest.json",
+          "sha256": "d00d48d64972787d0116b2f5423ff678150d8ab5fc9cba978452bc0b467806a8",
+          "bytes": 493
+        }
+      },
+      "after": {
+        "tag": "0.23.2",
+        "main": {
+          "url": "https://github.com/tgrosinger/advanced-tables-obsidian/releases/download/0.23.2/main.js",
+          "sha256": "cf5dd4ddbddebef68cc99cd93a883e33895c7f123d04bc5d1106ea6e338ba791",
+          "bytes": 272036
+        },
+        "manifest": {
+          "url": "https://github.com/tgrosinger/advanced-tables-obsidian/releases/download/0.23.2/manifest.json",
+          "sha256": "698b4f77445e07d887f33450eaf533a28e099b7b483f642fa883362ffbd8ffe9",
+          "bytes": 493
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "calendar",
+      "repo": "liamcain/obsidian-calendar-plugin",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "1.5.9",
+        "main": {
+          "url": "https://github.com/liamcain/obsidian-calendar-plugin/releases/download/1.5.9/main.js",
+          "sha256": "acbbccd5274cea4b32c5bc2b551c397f9ae9ff0f59124e44d4343a0601b8b426",
+          "bytes": 141079
+        },
+        "manifest": {
+          "url": "https://github.com/liamcain/obsidian-calendar-plugin/releases/download/1.5.9/manifest.json",
+          "sha256": "7883cb2523e76096c0277f864d23a7e2c5254887ae44383ccc01a92e9c513a76",
+          "bytes": 248
+        }
+      },
+      "after": {
+        "tag": "1.5.10",
+        "main": {
+          "url": "https://github.com/liamcain/obsidian-calendar-plugin/releases/download/1.5.10/main.js",
+          "sha256": "7fb339e9cf9fdbe5a801fa2b8ab85b366b5b3777fbd193cbc8728bc27711d125",
+          "bytes": 141498
+        },
+        "manifest": {
+          "url": "https://github.com/liamcain/obsidian-calendar-plugin/releases/download/1.5.10/manifest.json",
+          "sha256": "f3e9581338648512baa12d5b458490f7fd367918f7bdb6bd86171ce57be7d08b",
+          "bytes": 249
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "obsidian-style-settings",
+      "repo": "obsidian-community/obsidian-style-settings",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "1.0.8",
+        "main": {
+          "url": "https://github.com/obsidian-community/obsidian-style-settings/releases/download/1.0.8/main.js",
+          "sha256": "be27a84b60f24a08864ad0d39fa5d430de72d2949cd0c7033c133a0ecae68d97",
+          "bytes": 337596
+        },
+        "manifest": {
+          "url": "https://github.com/obsidian-community/obsidian-style-settings/releases/download/1.0.8/manifest.json",
+          "sha256": "0e9e2c3437e4dfb0eb84ace2ee83dc0c9cda4af23209c04281f7b111a0857391",
+          "bytes": 321
+        }
+      },
+      "after": {
+        "tag": "1.0.9",
+        "main": {
+          "url": "https://github.com/obsidian-community/obsidian-style-settings/releases/download/1.0.9/main.js",
+          "sha256": "1828abaacdab4c5578b705a625c585b30512f8efad4c7cfc5a18e70cc3557468",
+          "bytes": 154561
+        },
+        "manifest": {
+          "url": "https://github.com/obsidian-community/obsidian-style-settings/releases/download/1.0.9/manifest.json",
+          "sha256": "9cffdc20cf2aa1354820e0050b694b0f9b576446e3d5d44a36ae8b0187e5bfb8",
+          "bytes": 321
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "tasknotes",
+      "repo": "callumalpass/tasknotes",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "5.0.5",
+        "main": {
+          "url": "https://github.com/callumalpass/tasknotes/releases/download/5.0.5/main.js",
+          "sha256": "6ea5e2d5666b5129c7a8860de166e2c9760dfd30b68597e41ef5decf287911bc",
+          "bytes": 4638760
+        },
+        "manifest": {
+          "url": "https://github.com/callumalpass/tasknotes/releases/download/5.0.5/manifest.json",
+          "sha256": "26ca99df6b77efb5c1bab780f4d61f7c0e865c6737ad97e08c99d5ce24df10b0",
+          "bytes": 296
+        }
+      },
+      "after": {
+        "tag": "5.1.0",
+        "main": {
+          "url": "https://github.com/callumalpass/tasknotes/releases/download/5.1.0/main.js",
+          "sha256": "d222f13664aef910aa9af7a29bc988e8c7b8217e0485dd26d336f914e0c26b63",
+          "bytes": 4688844
+        },
+        "manifest": {
+          "url": "https://github.com/callumalpass/tasknotes/releases/download/5.1.0/manifest.json",
+          "sha256": "ee10fc19f91c3963529b98929c8412f6f217228dac5e35c86c9e62c4a14c15d2",
+          "bytes": 296
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "obsidian-kanban",
+      "repo": "obsidian-community/obsidian-kanban",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "2.0.50",
+        "main": {
+          "url": "https://github.com/obsidian-community/obsidian-kanban/releases/download/2.0.50/main.js",
+          "sha256": "6a2a01640183d2b2aa04c6b25b372994bc258f5c2893dc3d671e842189f6cda3",
+          "bytes": 990216
+        },
+        "manifest": {
+          "url": "https://github.com/obsidian-community/obsidian-kanban/releases/download/2.0.50/manifest.json",
+          "sha256": "e46845d9fed942daa9b4e301fa39979697be09f62f092f43905550bfb7ac344b",
+          "bytes": 348
+        }
+      },
+      "after": {
+        "tag": "2.0.51",
+        "main": {
+          "url": "https://github.com/obsidian-community/obsidian-kanban/releases/download/2.0.51/main.js",
+          "sha256": "a7e3bd4cf25f9b7f53a841c44ce990db0ef5f7954ebcab17ae6dca80310c39ac",
+          "bytes": 990749
+        },
+        "manifest": {
+          "url": "https://github.com/obsidian-community/obsidian-kanban/releases/download/2.0.51/manifest.json",
+          "sha256": "24976787097ead467969e014a35654e7a80e4db49a977689a48afadfa15e1854",
+          "bytes": 348
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "realclaudian",
+      "repo": "yishentu/claudian",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "2.3.48",
+        "main": {
+          "url": "https://github.com/yishentu/claudian/releases/download/2.3.48/main.js",
+          "sha256": "9296dcadbe7782a5fb2699f5229d3043c9dce70e576a1dad7ae4e5fcd01e7faf",
+          "bytes": 2689417
+        },
+        "manifest": {
+          "url": "https://github.com/yishentu/claudian/releases/download/2.3.48/manifest.json",
+          "sha256": "4de42324bee4b577cbbf8497388643ec49892db8e533461bf2a9f7ae28bf9c17",
+          "bytes": 448
+        }
+      },
+      "after": {
+        "tag": "2.3.49",
+        "main": {
+          "url": "https://github.com/yishentu/claudian/releases/download/2.3.49/main.js",
+          "sha256": "d162fb0f4ec603d52a68e47b070a546bf0d48794017c833e34fb8cce006f6658",
+          "bytes": 2700312
+        },
+        "manifest": {
+          "url": "https://github.com/yishentu/claudian/releases/download/2.3.49/manifest.json",
+          "sha256": "a167aa9d7488080c21c4d8fc3aa04ccd7029d6b870349c2c4748bb4caf2bf5af",
+          "bytes": 448
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "remotely-save",
+      "repo": "remotely-save/remotely-save",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "0.5.24",
+        "main": {
+          "url": "https://github.com/remotely-save/remotely-save/releases/download/0.5.24/main.js",
+          "sha256": "4485e2d35ab9ff418c616c1c32ea359644aaaa4ba3638e9689367f80f4b6651b",
+          "bytes": 4218724
+        },
+        "manifest": {
+          "url": "https://github.com/remotely-save/remotely-save/releases/download/0.5.24/manifest.json",
+          "sha256": "d4d648e1a607cf42dc2cb7c816092ebca8b7220d2e87958f1910b38969e6a2e0",
+          "bytes": 374
+        }
+      },
+      "after": {
+        "tag": "0.5.25",
+        "main": {
+          "url": "https://github.com/remotely-save/remotely-save/releases/download/0.5.25/main.js",
+          "sha256": "b3afbd27f15188b9784618c958607869baa434dc0abcf072774f99362c11fa04",
+          "bytes": 4249067
+        },
+        "manifest": {
+          "url": "https://github.com/remotely-save/remotely-save/releases/download/0.5.25/manifest.json",
+          "sha256": "71d9c0b616003f3a696880e7aa88296e5b31555757e933a12d2900b96c4caa90",
+          "bytes": 374
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "quickadd",
+      "repo": "chhoumann/quickadd",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "2.33.2",
+        "main": {
+          "url": "https://github.com/chhoumann/quickadd/releases/download/2.33.2/main.js",
+          "sha256": "7de5088e4d942bf201c32a7967816382d91a1852431ab66acf8f161364a87f81",
+          "bytes": 1133494
+        },
+        "manifest": {
+          "url": "https://github.com/chhoumann/quickadd/releases/download/2.33.2/manifest.json",
+          "sha256": "a14817e491afdc69aab2fa273fa277ca5078c3ec94db21d2000121cbeb24bf68",
+          "bytes": 372
+        }
+      },
+      "after": {
+        "tag": "2.33.3",
+        "main": {
+          "url": "https://github.com/chhoumann/quickadd/releases/download/2.33.3/main.js",
+          "sha256": "4bd82a3b4c1016383e322c2a0f7d012956125101cb74ac71db22802bb43c2567",
+          "bytes": 1133611
+        },
+        "manifest": {
+          "url": "https://github.com/chhoumann/quickadd/releases/download/2.33.3/manifest.json",
+          "sha256": "c045df3bf9601eef8a8f84335f65cd5c424cecee61ac3b3819f994a9a3aece6c",
+          "bytes": 372
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "obsidian-icon-folder",
+      "repo": "florianwoelki/obsidian-iconize",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "2.14.6",
+        "main": {
+          "url": "https://github.com/florianwoelki/obsidian-iconize/releases/download/2.14.6/main.js",
+          "sha256": "ec52db4341ef927eaf113db811ea831b229ecba1fa92d90d622e778c0e28fc6d",
+          "bytes": 1003677
+        },
+        "manifest": {
+          "url": "https://github.com/florianwoelki/obsidian-iconize/releases/download/2.14.6/manifest.json",
+          "sha256": "b74efefcb4679f45d619bb84e080c54befc392cff72a7c736d06e488ccbbc92a",
+          "bytes": 311
+        }
+      },
+      "after": {
+        "tag": "2.14.7",
+        "main": {
+          "url": "https://github.com/florianwoelki/obsidian-iconize/releases/download/2.14.7/main.js",
+          "sha256": "ada0b009706556c98101f953a6a87f5cafd3001085df593d3be28eeeea218201",
+          "bytes": 1003749
+        },
+        "manifest": {
+          "url": "https://github.com/florianwoelki/obsidian-iconize/releases/download/2.14.7/manifest.json",
+          "sha256": "f524a18d69e990a244173a3595681c39a20bcbc9dc18b59af51e45660fef5ca2",
+          "bytes": 311
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "editing-toolbar",
+      "repo": "pkm-er/obsidian-editing-toolbar",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "4.1.13",
+        "main": {
+          "url": "https://github.com/pkm-er/obsidian-editing-toolbar/releases/download/4.1.13/main.js",
+          "sha256": "5763e5e4dc30ac6b6b8cacdf50008481dce2b3cf85c5c34455ba056e9ca981d0",
+          "bytes": 1730081
+        },
+        "manifest": {
+          "url": "https://github.com/pkm-er/obsidian-editing-toolbar/releases/download/4.1.13/manifest.json",
+          "sha256": "74bd97ed1ef1f783a0555a6c29147da82930325d27ea4e6667282e8a81a18e61",
+          "bytes": 405
+        }
+      },
+      "after": {
+        "tag": "4.1.14",
+        "main": {
+          "url": "https://github.com/pkm-er/obsidian-editing-toolbar/releases/download/4.1.14/main.js",
+          "sha256": "4d33af9780c6a81a16d99ed106b7fba0d30aea58b102622184e750aa7c205106",
+          "bytes": 890450
+        },
+        "manifest": {
+          "url": "https://github.com/pkm-er/obsidian-editing-toolbar/releases/download/4.1.14/manifest.json",
+          "sha256": "fd3b9db42728a51f565b95d4c02741a3c9dfb388eb4f569e9e1dbdfb93ae28cb",
+          "bytes": 405
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "omnisearch",
+      "repo": "scambier/obsidian-omnisearch",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "1.31.0",
+        "main": {
+          "url": "https://github.com/scambier/obsidian-omnisearch/releases/download/1.31.0/main.js",
+          "sha256": "9f2456705d0840f3cccf62a8e99a6fdaf8901939936e44d4dd27fc6b2d522f31",
+          "bytes": 718803
+        },
+        "manifest": {
+          "url": "https://github.com/scambier/obsidian-omnisearch/releases/download/1.31.0/manifest.json",
+          "sha256": "26b1ffc250b1d90605f60c132f783e3148dd399e5baf5862040671d86294bc85",
+          "bytes": 367
+        }
+      },
+      "after": {
+        "tag": "1.32.0",
+        "main": {
+          "url": "https://github.com/scambier/obsidian-omnisearch/releases/download/1.32.0/main.js",
+          "sha256": "2734d64d4e483773f7921fd0710073519545f72c89f72caa9e96b3eaeb1e95ea",
+          "bytes": 726845
+        },
+        "manifest": {
+          "url": "https://github.com/scambier/obsidian-omnisearch/releases/download/1.32.0/manifest.json",
+          "sha256": "0e48f87a7bce226c398782760f52c0b892aaa396cd5a762f48a200c7e779021f",
+          "bytes": 367
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "obsidian-minimal-settings",
+      "repo": "kepano/obsidian-minimal-settings",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "8.2.3",
+        "main": {
+          "url": "https://github.com/kepano/obsidian-minimal-settings/releases/download/8.2.3/main.js",
+          "sha256": "8aa9350977fca098f56cea444eb672942e10fcaeb9b07aceb05a3d5368aa742b",
+          "bytes": 31017
+        },
+        "manifest": {
+          "url": "https://github.com/kepano/obsidian-minimal-settings/releases/download/8.2.3/manifest.json",
+          "sha256": "1682a33b6d117f4815a452b355b5090187aac05ee6eaab8f0e8377b3a79c4453",
+          "bytes": 347
+        }
+      },
+      "after": {
+        "tag": "9.0.0",
+        "main": {
+          "url": "https://github.com/kepano/obsidian-minimal-settings/releases/download/9.0.0/main.js",
+          "sha256": "f754e0ce6523e433bff8e7995a848f7d7fac205399f9ab3b1258430261fd90c4",
+          "bytes": 26403
+        },
+        "manifest": {
+          "url": "https://github.com/kepano/obsidian-minimal-settings/releases/download/9.0.0/manifest.json",
+          "sha256": "2038f9c1f5ca026ebc1f3e156bad97c671d2c401a20718384508ef72071e8c5f",
+          "bytes": 347
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": [
+          "minAppVersion"
+        ]
+      }
+    },
+    {
+      "id": "obsidian-outliner",
+      "repo": "vslinko/obsidian-outliner",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "4.12.2",
+        "main": {
+          "url": "https://github.com/vslinko/obsidian-outliner/releases/download/4.12.2/main.js",
+          "sha256": "3dcd748c156cda6647fe01466871f5dda744456fe930e56414fb65f3a7762ab0",
+          "bytes": 526159
+        },
+        "manifest": {
+          "url": "https://github.com/vslinko/obsidian-outliner/releases/download/4.12.2/manifest.json",
+          "sha256": "832dd4346e70d97419d12f8943b2aa2df9f787e6c00896bf294edc2755436fa0",
+          "bytes": 286
+        }
+      },
+      "after": {
+        "tag": "4.12.3",
+        "main": {
+          "url": "https://github.com/vslinko/obsidian-outliner/releases/download/4.12.3/main.js",
+          "sha256": "9ae0e6416187dd20eb98c534fadb7b2ea06a1bb719f767f8d500665193a227f6",
+          "bytes": 526560
+        },
+        "manifest": {
+          "url": "https://github.com/vslinko/obsidian-outliner/releases/download/4.12.3/manifest.json",
+          "sha256": "c992f8f59fb451d3072ee5180344ef1c774740484058373b32194dbf2f520974",
+          "bytes": 286
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "homepage",
+      "repo": "mirnovov/obsidian-homepage",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "4.5.0",
+        "main": {
+          "url": "https://github.com/mirnovov/obsidian-homepage/releases/download/4.5.0/main.js",
+          "sha256": "567b14e6e7913301b46d9b61fd36a4081fa7de1818f1926c1fcb586792aab201",
+          "bytes": 59450
+        },
+        "manifest": {
+          "url": "https://github.com/mirnovov/obsidian-homepage/releases/download/4.5.0/manifest.json",
+          "sha256": "5e7e20085c952d10a10d373ca5718516997f52b2dfeae1627cafc9c70f8df29c",
+          "bytes": 344
+        }
+      },
+      "after": {
+        "tag": "4.6.0",
+        "main": {
+          "url": "https://github.com/mirnovov/obsidian-homepage/releases/download/4.6.0/main.js",
+          "sha256": "9c6c5eb0914a1d507ae391ddb9ef05eeffcd56b730ed6679a7755c72fcaba2f6",
+          "bytes": 60213
+        },
+        "manifest": {
+          "url": "https://github.com/mirnovov/obsidian-homepage/releases/download/4.6.0/manifest.json",
+          "sha256": "519783c5a913d4e3591b1cc9896d84bc8d5e4a210cf032d92fabe0ceaf6d731c",
+          "bytes": 344
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "obsidian-linter",
+      "repo": "platers/obsidian-linter",
+      "group": "auto",
+      "note": "",
+      "before": {
+        "tag": "1.34.2",
+        "main": {
+          "url": "https://github.com/platers/obsidian-linter/releases/download/1.34.2/main.js",
+          "sha256": "a2f6b4476eed616aba64e953eaddaeb79f21d7a8db0759ebb070fbd02814218b",
+          "bytes": 998462
+        },
+        "manifest": {
+          "url": "https://github.com/platers/obsidian-linter/releases/download/1.34.2/manifest.json",
+          "sha256": "e02a5adc53dc71fedec1584135fbd3a024b5698434cbbf6ca1cbb9b129ee76e0",
+          "bytes": 536
+        }
+      },
+      "after": {
+        "tag": "1.35.0",
+        "main": {
+          "url": "https://github.com/platers/obsidian-linter/releases/download/1.35.0/main.js",
+          "sha256": "2b162b8b3acd7eda564c1bccaceb48164abddfe5a000892395c82c86e1d08d37",
+          "bytes": 1000524
+        },
+        "manifest": {
+          "url": "https://github.com/platers/obsidian-linter/releases/download/1.35.0/manifest.json",
+          "sha256": "c462f2ec0ed09b858513f0f0b122a0a41b68fc82015e5b091a20f5877969b150",
+          "bytes": 536
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": [
+          "minAppVersion"
+        ]
+      }
+    },
+    {
+      "id": "obsidian-auto-link-title",
+      "repo": "zolrath/obsidian-auto-link-title",
+      "group": "hand",
+      "note": "Adds a web request. Network existed before (obsidian request); it only adds a HEAD fetch, so no new capability.",
+      "before": {
+        "tag": "1.3.0",
+        "main": {
+          "url": "https://github.com/zolrath/obsidian-auto-link-title/releases/download/1.3.0/main.js",
+          "sha256": "a9c5a51e652362cf680be54ac562d460db33595c5b7ca1e7f2b08e8cf46c9ff8",
+          "bytes": 42326
+        },
+        "manifest": {
+          "url": "https://github.com/zolrath/obsidian-auto-link-title/releases/download/1.3.0/manifest.json",
+          "sha256": "a394b5e81eef6220fee705552fbaa6e47570406006413319e427bd7334c901e7",
+          "bytes": 315
+        }
+      },
+      "after": {
+        "tag": "1.4.0",
+        "main": {
+          "url": "https://github.com/zolrath/obsidian-auto-link-title/releases/download/1.4.0/main.js",
+          "sha256": "9b4b8eb9d98a9ce0226c27965221326be1bff72ec44f966af69d4476bf2befdf",
+          "bytes": 43929
+        },
+        "manifest": {
+          "url": "https://github.com/zolrath/obsidian-auto-link-title/releases/download/1.4.0/manifest.json",
+          "sha256": "cc335f41078c83d659b1c52766303abf0ca3a560aa0d1eb273bfa269b70c6cac",
+          "bytes": 315
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "google-drive-sync",
+      "repo": "richardx366/Obsidian-Google-Drive",
+      "group": "hand",
+      "note": "Adds network access. Already made web requests; the github.com link is documentation text.",
+      "before": {
+        "tag": "2.2.2",
+        "main": {
+          "url": "https://github.com/richardx366/Obsidian-Google-Drive/releases/download/2.2.2/main.js",
+          "sha256": "b71c825166069bb011dfcc699f79f49ae377dd878e720feb9aea2881277e0f9f",
+          "bytes": 34721
+        },
+        "manifest": {
+          "url": "https://github.com/richardx366/Obsidian-Google-Drive/releases/download/2.2.2/manifest.json",
+          "sha256": "ff3eeb8a8c5f75dc74a29c85daa424b61635a29d5f732fcb9c766b895f3ca185",
+          "bytes": 299
+        }
+      },
+      "after": {
+        "tag": "3.0.0",
+        "main": {
+          "url": "https://github.com/richardx366/Obsidian-Google-Drive/releases/download/3.0.0/main.js",
+          "sha256": "63309750d5a388f031cd14b7549df16a6544dbe2ce26e60aeb798de2bc56f510",
+          "bytes": 31569
+        },
+        "manifest": {
+          "url": "https://github.com/richardx366/Obsidian-Google-Drive/releases/download/3.0.0/manifest.json",
+          "sha256": "0b48cf831fde32efdd6e0020d267524c0e14b1228a276f87a2ef21c022689a02",
+          "bytes": 300
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [
+          "oauth2.googleapis.com",
+          "ogd-server.richardxiong.com",
+          "www.google.com"
+        ],
+        "manifest": [
+          "minAppVersion"
+        ]
+      }
+    },
+    {
+      "id": "obsidian-hider",
+      "repo": "kepano/obsidian-hider",
+      "group": "hand",
+      "note": "Manifest author spelling only. Author spelling and links changed in the manifest.",
+      "before": {
+        "tag": "1.6.2",
+        "main": {
+          "url": "https://github.com/kepano/obsidian-hider/releases/download/1.6.2/main.js",
+          "sha256": "289084b28605e2ddb382cabdba74be3c3379f5d028f1405259471bc7d01f3e54",
+          "bytes": 6013
+        },
+        "manifest": {
+          "url": "https://github.com/kepano/obsidian-hider/releases/download/1.6.2/manifest.json",
+          "sha256": "ace1658437f195374d7f27dd05f1a9396b8a94bc9a0c51188b24cc84d7c83839",
+          "bytes": 325
+        }
+      },
+      "after": {
+        "tag": "1.7.0",
+        "main": {
+          "url": "https://github.com/kepano/obsidian-hider/releases/download/1.7.0/main.js",
+          "sha256": "1aae6b0a59e5212af0547bce86c6df1d1bdf00af2ed5fe427c061246686352be",
+          "bytes": 4306
+        },
+        "manifest": {
+          "url": "https://github.com/kepano/obsidian-hider/releases/download/1.7.0/manifest.json",
+          "sha256": "f5a114a4afe271b03bc6e825c32a31598f366dea5058aa13161d6d7e6d1718ad",
+          "bytes": 262
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": [
+          "author",
+          "authorUrl",
+          "fundingUrl",
+          "minAppVersion"
+        ]
+      }
+    },
+    {
+      "id": "advanced-canvas",
+      "repo": "developer-mike/obsidian-advanced-canvas",
+      "group": "hand",
+      "note": "Author changed. Author name changed.",
+      "before": {
+        "tag": "7.1.2",
+        "main": {
+          "url": "https://github.com/developer-mike/obsidian-advanced-canvas/releases/download/7.1.2/main.js",
+          "sha256": "b222bafacd341ded555fc316d185cafe4fa48c4c789b5668bb03bed44a945396",
+          "bytes": 386167
+        },
+        "manifest": {
+          "url": "https://github.com/developer-mike/obsidian-advanced-canvas/releases/download/7.1.2/manifest.json",
+          "sha256": "ea9f86448be45217b0b7d90860660518cc675812a34abfe1271f8dcf22db96b4",
+          "bytes": 363
+        }
+      },
+      "after": {
+        "tag": "7.1.3",
+        "main": {
+          "url": "https://github.com/developer-mike/obsidian-advanced-canvas/releases/download/7.1.3/main.js",
+          "sha256": "6a4b194d2cb212b0b1a2e8fb86bb19db335d9c8ba992efa21b7321935dc2d274",
+          "bytes": 386615
+        },
+        "manifest": {
+          "url": "https://github.com/developer-mike/obsidian-advanced-canvas/releases/download/7.1.3/manifest.json",
+          "sha256": "f28df8635d03471f95bb91d1e3c81d0d3cb2fd3634ac1342e3db5a2f3c543166",
+          "bytes": 357
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": [
+          "author"
+        ]
+      }
+    },
+    {
+      "id": "callout-manager",
+      "repo": "eth-p/obsidian-callout-manager",
+      "group": "hand",
+      "note": "Network added, fs removed. Stops reading app.css through fs. The new fetch() is a local path, and clipboard is only an icon name.",
+      "before": {
+        "tag": "1.0.1",
+        "main": {
+          "url": "https://github.com/eth-p/obsidian-callout-manager/releases/download/1.0.1/main.js",
+          "sha256": "078720ba736e12dd8f8be987b17419c76c7275902e9cdd626fc181326ac4dbfb",
+          "bytes": 104703
+        },
+        "manifest": {
+          "url": "https://github.com/eth-p/obsidian-callout-manager/releases/download/1.0.1/manifest.json",
+          "sha256": "468a8ffda757377a4ea80e4b9e7bb5486dd7291faedb208b9242fe9c62ff58d8",
+          "bytes": 283
+        }
+      },
+      "after": {
+        "tag": "1.1.0",
+        "main": {
+          "url": "https://github.com/eth-p/obsidian-callout-manager/releases/download/1.1.0/main.js",
+          "sha256": "6d91165757c9174a24db5787385dc8a8a17a5d3f500a5d6c626c36f3f0cc8d8b",
+          "bytes": 139651
+        },
+        "manifest": {
+          "url": "https://github.com/eth-p/obsidian-callout-manager/releases/download/1.1.0/manifest.json",
+          "sha256": "9cf9fff8c2e3120a3c52ac8ffa6638b4412b59fdeea42a4f17303df87d9cc6ef",
+          "bytes": 248
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [
+          "files-outside-vault"
+        ],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "obsidian-dictionary-plugin",
+      "repo": "phibr0/obsidian-dictionary",
+      "group": "hand",
+      "note": "Adds network access. Web requests existed before through obsidian request().",
+      "before": {
+        "tag": "2.19.2",
+        "main": {
+          "url": "https://github.com/phibr0/obsidian-dictionary/releases/download/2.19.2/main.js",
+          "sha256": "e7244dd7c4ef62261a9693337edd1dbee8bde7cf226d9c8258294f5fb2d8aaff",
+          "bytes": 232725
+        },
+        "manifest": {
+          "url": "https://github.com/phibr0/obsidian-dictionary/releases/download/2.19.2/manifest.json",
+          "sha256": "7f4199938a214f59e7a5d66e201303618935a2864a885e5939350dfb3915e521",
+          "bytes": 295
+        }
+      },
+      "after": {
+        "tag": "2.20.0",
+        "main": {
+          "url": "https://github.com/phibr0/obsidian-dictionary/releases/download/2.20.0/main.js",
+          "sha256": "60df34b1e36047ac41e024ffca87efee8f186bcbba03f23ceb860ed1b2ab7cc9",
+          "bytes": 234495
+        },
+        "manifest": {
+          "url": "https://github.com/phibr0/obsidian-dictionary/releases/download/2.20.0/manifest.json",
+          "sha256": "d1e59e6b555dbdb88da212b605894ae1dba3befaad0fb8b00703a7a3ec902895",
+          "bytes": 295
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [
+          "www.google.com"
+        ],
+        "manifest": []
+      }
+    },
+    {
+      "id": "obsidian-day-planner",
+      "repo": "ivan-lednev/obsidian-day-planner",
+      "group": "hand",
+      "note": "Adds dynamic code. eval is an object method name and clipboard an icon name, not calls.",
+      "before": {
+        "tag": "0.28.0",
+        "main": {
+          "url": "https://github.com/ivan-lednev/obsidian-day-planner/releases/download/0.28.0/main.js",
+          "sha256": "5648366c6fe2cc9b87a0e183e125e2ea659fedb6868333925f6bd5df87b0630b",
+          "bytes": 1529879
+        },
+        "manifest": {
+          "url": "https://github.com/ivan-lednev/obsidian-day-planner/releases/download/0.28.0/manifest.json",
+          "sha256": "e4163e9928c406ea27408b659282278c839acf1004281abbae700cf69a50887b",
+          "bytes": 367
+        }
+      },
+      "after": {
+        "tag": "0.29.0",
+        "main": {
+          "url": "https://github.com/ivan-lednev/obsidian-day-planner/releases/download/0.29.0/main.js",
+          "sha256": "fc01e85dda1836ea0964d2fa31f2a308842ef27cc50789aba6f0c7b5485a3ec9",
+          "bytes": 1702999
+        },
+        "manifest": {
+          "url": "https://github.com/ivan-lednev/obsidian-day-planner/releases/download/0.29.0/manifest.json",
+          "sha256": "9f5747fea006f2cdf1417d9bc4df64ab832571ce36d1df8c39ad252d805aec7e",
+          "bytes": 367
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "obsidian-latex-suite",
+      "repo": "artisticat1/obsidian-latex-suite",
+      "group": "hand",
+      "note": "Mentions child_process",
+      "before": {
+        "tag": "1.13.4",
+        "main": {
+          "url": "https://github.com/artisticat1/obsidian-latex-suite/releases/download/1.13.4/main.js",
+          "sha256": "805db1cf7eeb2fb9e2a5dc746602913c70587e487c8754f0f6c162dfde4e8858",
+          "bytes": 392616
+        },
+        "manifest": {
+          "url": "https://github.com/artisticat1/obsidian-latex-suite/releases/download/1.13.4/manifest.json",
+          "sha256": "478659c14fce74d26fd5a62abf991f694a89d6bd65f951bca7fd644c0c86a830",
+          "bytes": 380
+        }
+      },
+      "after": {
+        "tag": "1.14.0",
+        "main": {
+          "url": "https://github.com/artisticat1/obsidian-latex-suite/releases/download/1.14.0/main.js",
+          "sha256": "8ac5e234a4e22d263af98060159fcc151af2eca8bb9706cac5c6dd131f6c44fe",
+          "bytes": 449079
+        },
+        "manifest": {
+          "url": "https://github.com/artisticat1/obsidian-latex-suite/releases/download/1.14.0/manifest.json",
+          "sha256": "76d00f133c6ef786d352315e742d3a33aac9ed6a174d329df7809aa52bd1c42c",
+          "bytes": 380
+        }
+      },
+      "expected": {
+        "gained": [
+          "run-programs"
+        ],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "ink",
+      "repo": "daledesilva/obsidian_ink",
+      "group": "hand",
+      "note": "Child process and openExternal",
+      "before": {
+        "tag": "0.5.7",
+        "main": {
+          "url": "https://github.com/daledesilva/obsidian_ink/releases/download/0.5.7/main.js",
+          "sha256": "8df6e9c9c8f4f3deb713f90ae5a2c8eb31f1dd34e79032ead472c0c61346936d",
+          "bytes": 3636804
+        },
+        "manifest": {
+          "url": "https://github.com/daledesilva/obsidian_ink/releases/download/0.5.7/manifest.json",
+          "sha256": "4323d0b803536a75eb65834ad0afcd3560524320c1c555464fc8268a229cfaa9",
+          "bytes": 512
+        }
+      },
+      "after": {
+        "tag": "0.6.0",
+        "main": {
+          "url": "https://github.com/daledesilva/obsidian_ink/releases/download/0.6.0/main.js",
+          "sha256": "7eeb202b0984ef677eeb8759a587d825fd9e9e46a8e24e110dc2460053129e4d",
+          "bytes": 4019256
+        },
+        "manifest": {
+          "url": "https://github.com/daledesilva/obsidian_ink/releases/download/0.6.0/manifest.json",
+          "sha256": "cccb71518cd6123389809f8079d7ab6a5ff3514da63ebbb749cadf0df4c06661",
+          "bytes": 532
+        }
+      },
+      "expected": {
+        "gained": [
+          "run-programs",
+          "clipboard-and-external"
+        ],
+        "lost": [],
+        "newHosts": [
+          "account.almostuseful.xyz"
+        ],
+        "manifest": []
+      }
+    },
+    {
+      "id": "agent-client",
+      "repo": "rait-09/obsidian-agent-client",
+      "group": "hand",
+      "note": "Adds fs",
+      "before": {
+        "tag": "0.10.6",
+        "main": {
+          "url": "https://github.com/rait-09/obsidian-agent-client/releases/download/0.10.6/main.js",
+          "sha256": "ab75c49b43589ef783ef61ee514ddd5f3775276cecf3610fddcfa0395fa5fb7c",
+          "bytes": 763871
+        },
+        "manifest": {
+          "url": "https://github.com/rait-09/obsidian-agent-client/releases/download/0.10.6/manifest.json",
+          "sha256": "758708104f3c159f91003ad8b3968acfc06a610d96f68f08edfbd8b55ff0cb29",
+          "bytes": 339
+        }
+      },
+      "after": {
+        "tag": "0.11.0",
+        "main": {
+          "url": "https://github.com/rait-09/obsidian-agent-client/releases/download/0.11.0/main.js",
+          "sha256": "2acfc4cf90a59f9f6d3ba0dafa5e09648d06fdfe91d7ee648e8e8dadbbd0bba8",
+          "bytes": 798589
+        },
+        "manifest": {
+          "url": "https://github.com/rait-09/obsidian-agent-client/releases/download/0.11.0/manifest.json",
+          "sha256": "8fe877d1a8c6b298eb9a2e30ea38d2573e9400bf2f6d2498d0e2486214a53c56",
+          "bytes": 339
+        }
+      },
+      "expected": {
+        "gained": [
+          "files-outside-vault"
+        ],
+        "lost": [],
+        "newHosts": [],
+        "manifest": [
+          "minAppVersion"
+        ]
+      }
+    },
+    {
+      "id": "canvas-mindmap",
+      "repo": "quorafind/Obsidian-Canvas-MindMap",
+      "group": "hand",
+      "note": "Adds web requests",
+      "before": {
+        "tag": "0.1.11",
+        "main": {
+          "url": "https://github.com/quorafind/Obsidian-Canvas-MindMap/releases/download/0.1.11/main.js",
+          "sha256": "b7dc93d6837bf992965e65efec686a9fbc2150aa27ba81449407246382e3a47b",
+          "bytes": 26285
+        },
+        "manifest": {
+          "url": "https://github.com/quorafind/Obsidian-Canvas-MindMap/releases/download/0.1.11/manifest.json",
+          "sha256": "f90a478386f19d3df110797b1ccdb4aeb0eec7060b3459d0d45791396895b74f",
+          "bytes": 530
+        }
+      },
+      "after": {
+        "tag": "1.0.1",
+        "main": {
+          "url": "https://github.com/quorafind/Obsidian-Canvas-MindMap/releases/download/1.0.1/main.js",
+          "sha256": "e70da9c14b5921eb1a9a63d377d93b57abf3761bed2ed813c5befd8f5d9bece7",
+          "bytes": 36337
+        },
+        "manifest": {
+          "url": "https://github.com/quorafind/Obsidian-Canvas-MindMap/releases/download/1.0.1/manifest.json",
+          "sha256": "343c13ea25090796118b075b38da7c2f91a58414d1ace6b894215be090e8539d",
+          "bytes": 529
+        }
+      },
+      "expected": {
+        "gained": [
+          "network"
+        ],
+        "lost": [],
+        "newHosts": [
+          "raw.githubusercontent.com"
+        ],
+        "manifest": []
+      }
+    },
+    {
+      "id": "code-styler",
+      "repo": "mayurankv/Obsidian-Code-Styler",
+      "group": "hand",
+      "note": "Adds web requests",
+      "before": {
+        "tag": "1.1.4",
+        "main": {
+          "url": "https://github.com/mayurankv/Obsidian-Code-Styler/releases/download/1.1.4/main.js",
+          "sha256": "69da3e1f8ed75960ed45e0c76f10c4d0d7863942de880b52b0ed707f16953449",
+          "bytes": 1080585
+        },
+        "manifest": {
+          "url": "https://github.com/mayurankv/Obsidian-Code-Styler/releases/download/1.1.4/manifest.json",
+          "sha256": "5df8f52b84f7c43928d19918ab53871ea0e184ebf60022fcae4743c1f3bfdbe6",
+          "bytes": 361
+        }
+      },
+      "after": {
+        "tag": "1.1.5",
+        "main": {
+          "url": "https://github.com/mayurankv/Obsidian-Code-Styler/releases/download/1.1.5/main.js",
+          "sha256": "edb1723aa2bd4faa3465102611953f40d2c975e207af70d88a8dea42597361fd",
+          "bytes": 1114490
+        },
+        "manifest": {
+          "url": "https://github.com/mayurankv/Obsidian-Code-Styler/releases/download/1.1.5/manifest.json",
+          "sha256": "0aaa1693bed698cf847474a5744ef0cce57e42838eb0b175093c8affe99e815c",
+          "bytes": 361
+        }
+      },
+      "expected": {
+        "gained": [
+          "network"
+        ],
+        "lost": [],
+        "newHosts": [
+          "gitlab.com"
+        ],
+        "manifest": []
+      }
+    },
+    {
+      "id": "iconic",
+      "repo": "gfxholo/iconic",
+      "group": "hand",
+      "note": "The word fetch appears only in emoji keyword data. The word fetch is only emoji keyword data; the two new URLs are in comments.",
+      "before": {
+        "tag": "1.1.9",
+        "main": {
+          "url": "https://github.com/gfxholo/iconic/releases/download/1.1.9/main.js",
+          "sha256": "83f6bd3eef277fd96c08c5a6ab7b3a8df2dca885da1348c449e122719988ce4f",
+          "bytes": 448698
+        },
+        "manifest": {
+          "url": "https://github.com/gfxholo/iconic/releases/download/1.1.9/manifest.json",
+          "sha256": "8236f5909d6864e2ccc1afeae2ac869e7c0f40ab9f537dfeee74df580e597835",
+          "bytes": 338
+        }
+      },
+      "after": {
+        "tag": "1.1.10",
+        "main": {
+          "url": "https://github.com/gfxholo/iconic/releases/download/1.1.10/main.js",
+          "sha256": "d8d7ddae3f0bbc07a7c2460b6d7898e5174a29ebb4ee857fe8e744ef801fb1ad",
+          "bytes": 732199
+        },
+        "manifest": {
+          "url": "https://github.com/gfxholo/iconic/releases/download/1.1.10/manifest.json",
+          "sha256": "fa072ca3f66616a12a1236250c685754ba7f206cdebdecbac47ac5454f82bd3f",
+          "bytes": 339
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": [
+          "minAppVersion"
+        ]
+      }
+    },
+    {
+      "id": "consistent-attachments-and-links",
+      "repo": "dy-sh/obsidian-consistent-attachments-and-links",
+      "group": "hand",
+      "note": "Starts programs through child_process",
+      "before": {
+        "tag": "5.2.3",
+        "main": {
+          "url": "https://github.com/dy-sh/obsidian-consistent-attachments-and-links/releases/download/5.2.3/main.js",
+          "sha256": "1023ec02e4c9ebbfd97d073b2d43d5a0a35e6a496a7a0a90d81db0b99e8a4cd2",
+          "bytes": 471659
+        },
+        "manifest": {
+          "url": "https://github.com/dy-sh/obsidian-consistent-attachments-and-links/releases/download/5.2.3/manifest.json",
+          "sha256": "583e2129eadb59656152e7b0b278f83394a4fd741dd1aefb6ee6e95e3ce5f75d",
+          "bytes": 496
+        }
+      },
+      "after": {
+        "tag": "5.3.0",
+        "main": {
+          "url": "https://github.com/dy-sh/obsidian-consistent-attachments-and-links/releases/download/5.3.0/main.js",
+          "sha256": "7ed1bf324c8aed1a1a928a7127f7ff51a4e2fd8975a026df0235080cb68d281c",
+          "bytes": 538470
+        },
+        "manifest": {
+          "url": "https://github.com/dy-sh/obsidian-consistent-attachments-and-links/releases/download/5.3.0/manifest.json",
+          "sha256": "605652e3fcab6f3d0881fc523cf1d250d38f8e09fb6a3ed756b1771b707f1599",
+          "bytes": 496
+        }
+      },
+      "expected": {
+        "gained": [
+          "run-programs"
+        ],
+        "lost": [],
+        "newHosts": [],
+        "manifest": []
+      }
+    },
+    {
+      "id": "obsidian-footnotes",
+      "repo": "michabrugger/obsidian-footnotes",
+      "group": "hand",
+      "note": "Author list changed. A third author was added; www.w3.org is a namespace string.",
+      "before": {
+        "tag": "0.0.9",
+        "main": {
+          "url": "https://github.com/michabrugger/obsidian-footnotes/releases/download/0.0.9/main.js",
+          "sha256": "9e731bc1390ed3363fd65ed39d776cd5ba7356b90c815db5451f913d528d25ed",
+          "bytes": 43765
+        },
+        "manifest": {
+          "url": "https://github.com/michabrugger/obsidian-footnotes/releases/download/0.0.9/manifest.json",
+          "sha256": "49d69037d0a946684cb07db976079a247db9e70eb172934b7be8033ab82d0dd1",
+          "bytes": 310
+        }
+      },
+      "after": {
+        "tag": "0.1.0",
+        "main": {
+          "url": "https://github.com/michabrugger/obsidian-footnotes/releases/download/0.1.0/main.js",
+          "sha256": "2e7cce82098cfa1d9a087394cb40a5edc6158269ce47e5b2ee9986e2c8c75630",
+          "bytes": 70241
+        },
+        "manifest": {
+          "url": "https://github.com/michabrugger/obsidian-footnotes/releases/download/0.1.0/manifest.json",
+          "sha256": "ae70c6386e0d384860f80024b9876c2669eb8fa3633d6801bb58063c99da5ffb",
+          "bytes": 321
+        }
+      },
+      "expected": {
+        "gained": [],
+        "lost": [],
+        "newHosts": [],
+        "manifest": [
+          "author"
+        ]
+      }
+    }
+  ]
+}
