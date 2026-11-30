@@ -32,6 +32,7 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 - Once a day it reads three public files from `obsidianmd/obsidian-releases` (the plugin list, the removed list and the stats), the same ones Obsidian itself uses.
 - For each installed plugin from the directory, it reads that plugin's latest `manifest.json` from its GitHub releases, like Obsidian's own update check.
 - When at least one community theme is installed (and **Check themes too** is on), it reads the theme list `community-css-themes.json` from `obsidianmd/obsidian-releases` once a day, and for each installed theme from that list its `manifest.json` from the theme's repository on `raw.githubusercontent.com` (and its `versions.json` when the latest version needs a newer Obsidian). Updating a theme downloads `theme.css` and `manifest.json` from the theme's GitHub release, or from the repository when there is no release, like Obsidian. Unlike Obsidian, it does not report theme downloads to `releases.obsidian.md`.
+- When an update is on offer and **Look at what an update changes before offering it** is on (the default), it downloads that plugin's new `main.js` and `manifest.json` from the same GitHub release the update would install, once per version (two requests, up to 20 MB), and reads the installed copies from your vault. The files are only read as text and compared; nothing is run. Turn the setting off and nothing extra is downloaded.
 - When you open **Release notes** on a row, it reads that plugin's recent releases (one request) from the GitHub API.
 - When another plugin asks for a plugin to be installed (**Extension API**, `install`) and you agree, it reads the plugin list, finds that release on the GitHub API and downloads its files from there.
 - When you choose **Install an earlier version**, it lists the plugin's releases from the GitHub API and downloads `main.js`, `manifest.json` and `styles.css` from the release you pick.
@@ -39,6 +40,12 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 Snoozing and waiting are worked out on your device; they send nothing.
 
 Nothing about your vault, notes or settings is sent. The requests do reveal your IP address to GitHub, as any download would. Turn off **Check shortly after Obsidian starts** and set **Check every** to *Never* to check only when you ask.
+
+## What an update changes
+
+Under each available update Update Radar says what the new version starts doing that the installed one does not, in five groups: making web requests (with the new addresses), reading or writing files outside the vault, running other programs, running text as code, and using the clipboard or opening outside links. It also lists, in a closed section, new addresses that are only mentioned, changes to `manifest.json` (author, minimum Obsidian version, desktop only, funding link), a large change in size and code that looks obfuscated. If something is gained, **Update** and **Update all** ask you first.
+
+These are hints from reading the code, not a verdict: code that does harm can hide from this check, and harmless code can trigger it. Update Radar never says a plugin is safe. If it cannot read the files it says "Could not inspect this update", never "no changes". It was tested against 34 real pairs of plugin releases (`tests/corpus/`).
 
 ## Commands
 
@@ -61,11 +68,13 @@ Nothing about your vault, notes or settings is sent. The requests do reveal your
 | Show the update count in the status bar | on | Hidden at zero. Not shown on mobile. |
 | Include pre-releases when installing an earlier version | off | Also lists pre-releases. Drafts are never listed. |
 | Show more plugins by the author | on | Lists, closed, the author's other plugins you have not installed at the bottom of the update view. See **More plugins by Siulved54** below. |
+| Look at what an update changes before offering it | on | Reads the new files as text and shows, under each update, what it starts doing that the installed version does not. See **What an update changes** below. |
+| Ask before installing an update that gains capabilities | on | Update and Update all list the new capabilities and ask first. |
 | Check themes too | on | Also checks the community themes installed in the vault. Nothing is requested for themes when none is installed. |
 
 ## Extension API
 
-Other plugins can build on Update Radar. Version 1 (1.1 since Update Radar 0.6.0, `apiMinor: 1`) is available as `app.plugins.getPlugin('update-radar').api`; a plugin that loads before Update Radar waits for the workspace event `update-radar:api-ready`, which carries the same object. The types are in [`src/api.ts`](src/api.ts), a file with no imports that can be copied as it is. `apiVersion` only goes up on a breaking change. The API sends nothing anywhere, and it does nothing until a plugin calls it.
+Other plugins can build on Update Radar. Version 1 (1.2 since Update Radar 0.10.0, `apiMinor: 2`) is available as `app.plugins.getPlugin('update-radar').api`; a plugin that loads before Update Radar waits for the workspace event `update-radar:api-ready`, which carries the same object. The types are in [`src/api.ts`](src/api.ts), a file with no imports that can be copied as it is. `apiVersion` only goes up on a breaking change. The API sends nothing anywhere, and it does nothing until a plugin calls it.
 
 | Call | What it does |
 |---|---|
@@ -77,6 +86,7 @@ Other plugins can build on Update Radar. Version 1 (1.1 since Update Radar 0.6.0
 | `release(repo, version)` | The GitHub release (notes, date, link) of a version, cached; the same data as **Release notes**. |
 | `ignore(id, version)` | Skips exactly that version, like **Ignore this version**. |
 | `install(id, version)` | New in 1.1. Installs exactly that version of a directory plugin from its GitHub release, installed or not, and leaves it turned off. Update Radar always asks the user first, in its own window (plugin, version and repository), so nothing installs in silence; the answer is `{ ok, error? }` and it never throws. `beforeInstall` handlers run only for a plugin that is already installed. Check `typeof api.install === 'function'` to support 0.5.x. |
+| `getInspection(id, version)` | New in 1.2 (Update Radar 0.10.0, `apiMinor: 2`). What the pending update changes, from the inspection: `gained` and `lost` capabilities, `newHosts`, `manifest` changes, `sizeRatio`, `obfuscated`; or `null` when it was not inspected. Hints, not a verdict. Check `typeof api.getInspection === 'function'`. |
 | `busy()`, `refresh()` | Whether a check or install is running; redraw the list from the last check (no network). |
 
 Registering the same `id` again replaces the earlier registration. Everything an extension registered is dropped when Update Radar unloads, so register again on `update-radar:api-ready`.

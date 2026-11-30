@@ -4,6 +4,12 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.10.0
+
+- New: **see what an update changes before you install it.** Under each available update, Update Radar now says what the new version starts doing that the installed one does not: making web requests (with the new addresses), reading or writing files outside the vault, running other programs, running text as code, using the clipboard or opening outside links. It also lists author and manifest changes and code that looks obfuscated. These are hints from reading the code, not a verdict.
+- New: **Update** and **Update all** ask first when an update gains capabilities. Turn the question off with **Ask before installing an update that gains capabilities**, or the whole feature with **Look at what an update changes before offering it** (it downloads the new main.js and manifest.json from the same GitHub release, once per version; nothing is run).
+- Extension API 1.2: new `getInspection(id, version)`.
+
 ## 0.9.0
 
 - New: **release notes for every version you skipped.** If you are several versions behind, **Release notes** now shows the notes of each release between yours and the newest (up to 10, newest first), not only the last one. It uses one GitHub request per plugin, made only when you open the notes.
