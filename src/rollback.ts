@@ -105,6 +105,22 @@ export function releaseChoices(json: unknown, includePrereleases: boolean): Rele
   return filterReleases(unique, includePrereleases);
 }
 
+/**
+ * Every release after `installed` up to and including `available`, newest
+ * first, for the "what changed" view. Drafts never count; pre-releases only
+ * when `available` is one itself. Tags that are not versions are skipped.
+ */
+export function releasesSince(json: unknown, installed: string, available: string): ReleaseEntry[] {
+  const seen = new Set<string>();
+  const out = sortReleases(parseReleaseList(json)).filter((r) => {
+    if (r.draft || !parseVersion(r.version) || seen.has(r.version)) return false;
+    seen.add(r.version);
+    if (r.prerelease && !isInstalledVersion(r.version, available)) return false;
+    return isNewer(r.version, installed) && !isNewer(r.version, available);
+  });
+  return out;
+}
+
 /** True when `minAppVersion` is a version newer than the running app. Empty or unreadable means "no floor". */
 export function needsNewerApp(minAppVersion: string, appVersion: string): boolean {
   if (!minAppVersion || !parseVersion(minAppVersion)) return false;

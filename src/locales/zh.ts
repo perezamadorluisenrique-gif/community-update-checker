@@ -87,6 +87,7 @@ const zh: Messages = {
   'view.released': '发行于 {date}',
   'view.authorNoNotes': '作者没有撰写发行说明。',
   'view.openOnGitHub': '在 GitHub 上打开',
+  'view.moreVersions': '未显示另外 {count} 个更早的版本。所有发行版都在 GitHub 上。',
   'view.inspect': '检查',
   'view.inspectLabel': '在 Plugin Inspector 中检查 {name}（将打开网页）',
 

@@ -6,7 +6,7 @@ import { createExtensions } from './src/api.ts';
 import type { InstallIntent, InstallResult, InstalledEvent, ReportSummary, RowAction, UpdateRadarApiV1 } from './src/api.ts';
 import { InstallRequestModal, PluginPicker, SnoozePicker, VersionModal } from './rollback-modal.ts';
 import type { RollbackHost, Target } from './rollback-modal.ts';
-import { applyFiles, checkManifest, releaseByTag, selectAssets, versionToIgnore } from './src/rollback.ts';
+import { applyFiles, checkManifest, releaseByTag, releasesSince, selectAssets, versionToIgnore } from './src/rollback.ts';
 import type { NewFiles, ReleaseEntry } from './src/rollback.ts';
 import { VIEW_TYPE, UpdatesView } from './view.ts';
 import type { Host } from './view.ts';
@@ -74,6 +74,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
   private cache: DirectoryCache | null = null;
   private statusEl: HTMLElement | null = null;
   private releases = new Map<string, ReleaseInfo | null>();
+  private releaseLists = new Map<string, unknown>();
   /** Installed themes as the last check saw them. Kept apart from `reports`: the extension API is about plugins only. */
   themeReports: ThemeReport[] = [];
 
@@ -721,6 +722,20 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     } finally {
       this.updating = false;
       this.refreshUi();
+    }
+  }
+
+  /** One request for the plugin's recent releases, cached, so several skipped versions show their notes together. */
+  async changesSince(repo: string, installed: string, available: string): Promise<ReleaseEntry[]> {
+    try {
+      let json = this.releaseLists.get(repo);
+      if (json === undefined) {
+        json = await this.fetchJson(`https://api.github.com/repos/${repo}/releases?per_page=100`);
+        this.releaseLists.set(repo, json);
+      }
+      return releasesSince(json, installed, available);
+    } catch {
+      return [];
     }
   }
 

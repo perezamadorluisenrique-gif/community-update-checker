@@ -87,6 +87,7 @@ const ja: Messages = {
   'view.released': 'リリース日: {date}',
   'view.authorNoNotes': '作者はリリースノートを書いていません。',
   'view.openOnGitHub': 'GitHub で開く',
+  'view.moreVersions': '{count} 件の古いバージョンは表示されません。すべてのリリースは GitHub にあります。',
   'view.inspect': '検査',
   'view.inspectLabel': 'Plugin Inspector で {name} を検査（Web ページを開きます）',
 

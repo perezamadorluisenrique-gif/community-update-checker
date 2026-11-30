@@ -89,6 +89,7 @@ const ptBR: Messages = {
   'view.released': 'Lançada em {date}',
   'view.authorNoNotes': 'O autor não escreveu notas da versão.',
   'view.openOnGitHub': 'Abrir no GitHub',
+  'view.moreVersions': '{count} versões mais antigas não são mostradas. Todas as versões estão no GitHub.',
   'view.inspect': 'Inspecionar',
   'view.inspectLabel': 'Inspecionar {name} no Plugin Inspector (abre uma página web)',
 

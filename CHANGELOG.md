@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.9.0
+
+- New: **release notes for every version you skipped.** If you are several versions behind, **Release notes** now shows the notes of each release between yours and the newest (up to 10, newest first), not only the last one. It uses one GitHub request per plugin, made only when you open the notes.
+
 ## 0.8.1
 
 - Phones: the folding headings in the update view (including "More plugins by the author") are now at least 32 px tall, so they are easy to tap.

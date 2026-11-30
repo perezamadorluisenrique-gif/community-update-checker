@@ -14,6 +14,7 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 
 - **Updates in the status bar.** "3 plugin updates", hidden when there are none. Click it to open the list.
 - **A list of what changed.** Each row shows the installed version, the new one, and, when you open **Release notes**, the notes from the plugin's GitHub release, rendered as Markdown.
+- **Notes for every skipped version.** Several versions behind? **Release notes** shows each release between yours and the newest (up to 10), not just the last one.
 - **Update one or all.** The same installer Obsidian uses; enabled plugins are reloaded afterwards.
 - **Ignore this version.** Skips exactly that version; the next release shows up again. **Stop ignoring** brings it back.
 - **Snooze a plugin.** Hide every update of one plugin for 1, 7, 30 or 90 days, from its row, its right-click menu or the **Snooze updates of a plugin** command. It comes back on its own, or use **Unsnooze**. Health warnings still show.
@@ -31,7 +32,7 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 - Once a day it reads three public files from `obsidianmd/obsidian-releases` (the plugin list, the removed list and the stats), the same ones Obsidian itself uses.
 - For each installed plugin from the directory, it reads that plugin's latest `manifest.json` from its GitHub releases, like Obsidian's own update check.
 - When at least one community theme is installed (and **Check themes too** is on), it reads the theme list `community-css-themes.json` from `obsidianmd/obsidian-releases` once a day, and for each installed theme from that list its `manifest.json` from the theme's repository on `raw.githubusercontent.com` (and its `versions.json` when the latest version needs a newer Obsidian). Updating a theme downloads `theme.css` and `manifest.json` from the theme's GitHub release, or from the repository when there is no release, like Obsidian. Unlike Obsidian, it does not report theme downloads to `releases.obsidian.md`.
-- When you open **Release notes** on a row, it reads that release from the GitHub API.
+- When you open **Release notes** on a row, it reads that plugin's recent releases (one request) from the GitHub API.
 - When another plugin asks for a plugin to be installed (**Extension API**, `install`) and you agree, it reads the plugin list, finds that release on the GitHub API and downloads its files from there.
 - When you choose **Install an earlier version**, it lists the plugin's releases from the GitHub API and downloads `main.js`, `manifest.json` and `styles.css` from the release you pick.
 

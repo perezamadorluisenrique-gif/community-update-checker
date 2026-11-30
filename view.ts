@@ -12,11 +12,14 @@ import { neutralizeNotes } from './src/notes.ts';
 import { healthConcerns } from './src/report.ts';
 import type { PluginReport } from './src/report.ts';
 import type { ReleaseInfo } from './src/sources.ts';
+import type { ReleaseEntry } from './src/rollback.ts';
 import type { ThemeHoldChange, ThemeReport } from './src/themes.ts';
 
 export const VIEW_TYPE = 'update-radar-view';
 
 /** What the view needs from the plugin; keeps this file free of a circular import. */
+const MAX_SHOWN = 10;
+
 export interface Host {
   reports: PluginReport[];
   lastChecked: number;
@@ -32,6 +35,8 @@ export interface Host {
   snooze(id: string, days: number): Promise<void>;
   unsnooze(id: string): Promise<void>;
   release(repo: string, version: string): Promise<ReleaseInfo | null>;
+  /** Releases after `installed` up to `available`, newest first; empty when they cannot be listed. */
+  changesSince(repo: string, installed: string, available: string): Promise<ReleaseEntry[]>;
   /** Opens the list of earlier versions of one plugin. */
   rollback(id: string): void;
   /** Entries other plugins add to a row's menu. */
@@ -405,7 +410,23 @@ export class UpdatesView extends ItemView {
       if (!notes.open || loaded || !r.update) return;
       loaded = true;
       const body = notes.createDiv({ cls: 'puc-notes-body', text: t('view.loading') });
-      void this.host.release(r.repo, r.update.available).then(async (info) => {
+      const available = r.update.available;
+      void this.host.changesSince(r.repo, r.plugin.version, available).then(async (list) => {
+        // Several versions to catch up on: show each one's notes, newest first.
+        if (list.length > 1) {
+          body.empty();
+          for (const rel of list.slice(0, MAX_SHOWN)) {
+            const section = body.createDiv({ cls: 'puc-version' });
+            section.createEl('h4', { text: rel.published ? `${rel.version} · ${new Date(rel.published).toLocaleDateString()}` : rel.version });
+            if (rel.body) await MarkdownRenderer.render(this.app, neutralizeNotes(rel.body), section.createDiv(), '', this);
+            else section.createDiv({ cls: 'puc-note', text: t('view.authorNoNotes') });
+          }
+          if (list.length > MAX_SHOWN) body.createDiv({ cls: 'puc-note', text: t('view.moreVersions', { count: list.length - MAX_SHOWN }) });
+          const all = body.createEl('a', { text: t('view.openOnGitHub'), href: list[0].url });
+          all.setAttr('target', '_blank');
+          return;
+        }
+        const info = await this.host.release(r.repo, available);
         body.empty();
         if (!info) {
           body.setText(t('view.noReleaseNotes'));
