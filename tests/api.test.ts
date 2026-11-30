@@ -17,6 +17,7 @@ const host = (over: Partial<ApiHost> = {}): ApiHost => ({
   install: async () => ({ ok: true }),
   busy: () => false,
   refresh: () => {},
+  inspection: () => null,
   ...over,
 });
 
@@ -160,7 +161,7 @@ test('api.install is version 1.1, goes to the host and never throws', async () =
   const { ext } = setup();
   const asked: string[] = [];
   const api = ext.api(host({ install: async (id, v) => (asked.push(`${id}@${v}`), id === 'boom' ? Promise.reject(new Error('no disk')) : { ok: true }) }));
-  assert.equal(API_MINOR, 1);
+  assert.equal(API_MINOR, 2);
   assert.equal(api.apiMinor, API_MINOR);
   assert.deepEqual(await api.install('a', '1.2.3'), { ok: true });
   assert.deepEqual(await api.install('boom', '1.0.0'), { ok: false, error: 'no disk' });
@@ -176,4 +177,16 @@ test('api.install after Update Radar unloads does nothing', async () => {
   ext.close();
   assert.equal((await api.install('a', '1.0.0')).ok, false);
   assert.equal(called, 0);
+});
+
+test('getInspection hands out a copy, and null when nothing is known or the API is closed', () => {
+  const { ext } = setup();
+  const found = { gained: ['network'], lost: [], newHosts: ['a.io'], mentioned: [], manifest: [{ field: 'author', from: 'x', to: 'y' }], sizeRatio: 1.5, obfuscated: false };
+  const api = ext.api(host({ inspection: (id, v) => (id === 'p' && v === '2.0.0' ? found : null) }));
+  const got = api.getInspection('p', '2.0.0');
+  assert.deepEqual(got, found);
+  assert.notEqual(got?.gained, found.gained);
+  assert.equal(api.getInspection('p', '9'), null);
+  ext.close();
+  assert.equal(api.getInspection('p', '2.0.0'), null);
 });

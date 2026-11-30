@@ -126,6 +126,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       install: (id, version) => this.installRequested(id, version),
       busy: () => this.checking || this.updating,
       refresh: () => this.rebuildKeepingRemotes(),
+      inspection: (id, version) => this.inspections.get(`${id}@${version}`) ?? null,
     });
     const data = (await this.loadData()) as Partial<Stored> | null;
     this.settings = {
