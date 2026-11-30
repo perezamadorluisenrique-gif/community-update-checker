@@ -9,6 +9,8 @@ import { t } from './src/i18n.ts';
 import type { HealthFlag } from './src/health.ts';
 import { notInstalled, openHub } from './src/more-hub.ts';
 import { neutralizeNotes } from './src/notes.ts';
+import { detailLines, gainedLines } from './src/inspect-ui.ts';
+import type { InspectionState } from './src/inspect-ui.ts';
 import { healthConcerns } from './src/report.ts';
 import type { PluginReport } from './src/report.ts';
 import type { ReleaseInfo } from './src/sources.ts';
@@ -52,6 +54,8 @@ export interface Host {
   installedIds(): Set<string>;
   /** Whether to list the author's other plugins at the bottom. */
   showMore: boolean;
+  /** What the update of a row changes; null when inspection is off or has not started. */
+  inspectionOf(report: PluginReport): InspectionState | null;
 }
 
 const flagText = (flag: HealthFlag): string =>
@@ -379,6 +383,31 @@ export class UpdatesView extends ItemView {
     return line;
   }
 
+  /** The "what changes" lines under a row: new capabilities in the warning colour, the rest closed. */
+  private inspectionBlock(row: HTMLElement, r: PluginReport) {
+    const state = this.host.inspectionOf(r);
+    if (!state) return;
+    const box = row.createDiv({ cls: 'puc-inspection' });
+    if (state.kind === 'pending') {
+      box.createDiv({ cls: 'puc-note', text: t('view.inspectPending') });
+      return;
+    }
+    if (state.kind === 'failed') {
+      box.createDiv({ cls: 'puc-note puc-inspect-failed', text: t('view.inspectFailed') });
+      return;
+    }
+    const gained = gainedLines(state.result);
+    if (gained.length) for (const line of gained) box.createDiv({ cls: 'puc-gain', text: line });
+    else box.createDiv({ cls: 'puc-note puc-inspect-none', text: t('view.inspectNone') });
+    const details = detailLines(state.result);
+    if (details.length) {
+      const d = box.createEl('details', { cls: 'puc-inspect-details' });
+      d.createEl('summary', { text: t('view.inspectDetails') });
+      for (const line of details) d.createDiv({ cls: 'puc-note', text: line });
+      d.createDiv({ cls: 'puc-note', text: t('view.inspectHint') });
+    }
+  }
+
   private updateRow(row: HTMLElement, r: PluginReport) {
     const line = this.title(row, r, `${r.plugin.version} → ${r.update?.available ?? ''}`);
     const actions = line.createDiv({ cls: 'puc-actions' });
@@ -400,6 +429,8 @@ export class UpdatesView extends ItemView {
     this.snoozeButton(actions, r);
     const skip = actions.createEl('button', { text: t('view.ignore') });
     skip.addEventListener('click', () => void this.host.ignore(r.plugin.id, r.update?.available ?? ''));
+
+    this.inspectionBlock(row, r);
 
     const notes = row.createEl('details', { cls: 'puc-notes' });
     const summary = notes.createEl('summary');
