@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compare, inspect, looksObfuscated } from '../src/inspect.ts';
 import type { PluginFiles } from '../src/inspect.ts';
-// @ts-expect-error plain JS tool without types
-import { loadPairs, ensureFile } from '../tools/corpus.mjs';
+import { loadPairs, ensureFile } from './corpus/corpus.ts';
 
 interface Pair { id: string; group: string; before: { tag: string }; after: { tag: string }; expected: { gained: string[]; lost: string[]; newHosts: string[]; manifest: string[] } }
 const pairs = (loadPairs() as { pairs: Pair[] }).pairs;
@@ -20,12 +19,12 @@ async function files(p: Pair, side: 'before' | 'after'): Promise<PluginFiles> {
   return { main, manifest };
 }
 
-// Downloads into tests/corpus/.cache once; skipped with the reason when there is neither cache nor network.
+// Downloads into node_modules/.cache/update-radar-corpus once; skipped with the reason when there is neither cache nor network.
 test('every corpus pair matches its hand-written expected answer', async (t) => {
   try {
     await ensureFile(pairs[0], 'before', 'main');
   } catch {
-    t.skip('no tests/corpus/.cache and no network: run `node tools/corpus.mjs --check`');
+    t.skip('no node_modules/.cache/update-radar-corpus and no network: run `node tests/corpus/corpus.ts --check`');
     return;
   }
   let slowest = { id: '', ms: 0 };

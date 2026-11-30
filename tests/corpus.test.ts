@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-// @ts-expect-error plain JS tool without types
-import { CACHE, loadPairs, ensureFile } from '../tools/corpus.mjs';
+import { CACHE, loadPairs, ensureFile } from './corpus/corpus.ts';
 
 interface Side { tag: string; main: { url: string; sha256: string }; manifest: { url: string; sha256: string } }
 interface Pair { id: string; group: string; before: Side; after: Side; expected: { gained: string[]; lost: string[]; newHosts: string[]; manifest: string[] } }
@@ -19,13 +18,13 @@ test('corpus lists 30 or more pairs with an expected answer each', () => {
   }
 });
 
-// Needs the files; they are downloaded once by `node tools/corpus.mjs --check`. Skipped (with the reason) when they are not there and there is no network.
+// Needs the files; they are downloaded once by `node tests/corpus/corpus.ts --check`. Skipped (with the reason) when they are not there and there is no network.
 test('cached corpus files match their pinned SHA-256', async (t) => {
   if (!existsSync(CACHE)) {
     try {
       await ensureFile(pairs[0], 'before', 'manifest');
     } catch {
-      t.skip('no tests/corpus/.cache and no network: run `node tools/corpus.mjs --check`');
+      t.skip('no node_modules/.cache/update-radar-corpus and no network: run `node tests/corpus/corpus.ts --check`');
       return;
     }
   }

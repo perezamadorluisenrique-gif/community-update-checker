@@ -3,7 +3,7 @@
 34 pairs of consecutive releases of real community plugins, used to test the update inspection (`src/inspect.ts`).
 The plugin files belong to their authors, so they are **not** in this repository. `pairs.json` keeps, for each pair,
 the release tags, the download address and the SHA-256 of each file (`main.js` and `manifest.json`, before and after).
-`node tools/corpus.mjs --check` downloads them into `tests/corpus/.cache/` (ignored by git) and verifies every hash.
+`node tests/corpus/corpus.ts --check` downloads them into `node_modules/.cache/update-radar-corpus/` and verifies every hash.
 
 - `group: "auto"`: the 20 most downloaded plugins with the two newest releases, taken without looking (2026-11-30).
   Nearly all should show no new capability.
@@ -18,5 +18,5 @@ the release tags, the download address and the SHA-256 of each file (`main.js` a
   comments, documentation links or XML/JSON-schema namespaces are not listed.
 - `manifest`: fields of `manifest.json` that changed among `author`, `authorUrl`, `isDesktopOnly`, `minAppVersion`, `fundingUrl`.
 
-Add a pair with `node tools/corpus.mjs --pick <id> <owner/repo> [--before <tag> --after <tag>] [--hand "why"]`, then fill
+Add a pair with `node tests/corpus/corpus.ts --pick <id> <owner/repo> [--before <tag> --after <tag>] [--hand "why"]`, then fill
 `expected` by hand. Hints, not verdicts: the corpus measures false alarms and missed changes, it does not prove a plugin safe.
