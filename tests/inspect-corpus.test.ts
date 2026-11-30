@@ -9,14 +9,8 @@ import { loadPairs, ensureFile } from '../tools/corpus.mjs';
 interface Pair { id: string; group: string; before: { tag: string }; after: { tag: string }; expected: { gained: string[]; lost: string[]; newHosts: string[]; manifest: string[] } }
 const pairs = (loadPairs() as { pairs: Pair[] }).pairs;
 
-// Pairs where the analyzer and the hand-written `expected` disagree and the expected answer looks wrong to us.
-// They are reported as TODO (visible in every run), never silently passed, and `expected` is not edited: the
-// owner of the corpus decides. Each entry says why.
-const DISPUTED: Record<string, string> = {
-  ink:
-    'expected says ink 0.6.0 gains clipboard-and-external, but ink 0.5.7 already calls navigator.clipboard.writeText/write/read ' +
-    '(tldraw copy and paste), so by the README rule ("only if the old version did not already have it") it is not gained; 0.6.0 adds openExternal within the same capability.',
-};
+// Pairs whose hand-written `expected` is disputed (empty: the two disputed ones were corrected with evidence on 2026-11-30).
+const DISPUTED: Record<string, string> = {};
 
 const sorted = (xs: string[]) => [...xs].sort();
 

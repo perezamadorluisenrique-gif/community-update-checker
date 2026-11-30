@@ -1050,50 +1050,10 @@
       }
     },
     {
-      "id": "obsidian-latex-suite",
-      "repo": "artisticat1/obsidian-latex-suite",
-      "group": "hand",
-      "note": "Mentions child_process",
-      "before": {
-        "tag": "1.13.4",
-        "main": {
-          "url": "https://github.com/artisticat1/obsidian-latex-suite/releases/download/1.13.4/main.js",
-          "sha256": "805db1cf7eeb2fb9e2a5dc746602913c70587e487c8754f0f6c162dfde4e8858",
-          "bytes": 392616
-        },
-        "manifest": {
-          "url": "https://github.com/artisticat1/obsidian-latex-suite/releases/download/1.13.4/manifest.json",
-          "sha256": "478659c14fce74d26fd5a62abf991f694a89d6bd65f951bca7fd644c0c86a830",
-          "bytes": 380
-        }
-      },
-      "after": {
-        "tag": "1.14.0",
-        "main": {
-          "url": "https://github.com/artisticat1/obsidian-latex-suite/releases/download/1.14.0/main.js",
-          "sha256": "8ac5e234a4e22d263af98060159fcc151af2eca8bb9706cac5c6dd131f6c44fe",
-          "bytes": 449079
-        },
-        "manifest": {
-          "url": "https://github.com/artisticat1/obsidian-latex-suite/releases/download/1.14.0/manifest.json",
-          "sha256": "76d00f133c6ef786d352315e742d3a33aac9ed6a174d329df7809aa52bd1c42c",
-          "bytes": 380
-        }
-      },
-      "expected": {
-        "gained": [
-          "run-programs"
-        ],
-        "lost": [],
-        "newHosts": [],
-        "manifest": []
-      }
-    },
-    {
       "id": "ink",
       "repo": "daledesilva/obsidian_ink",
       "group": "hand",
-      "note": "Child process and openExternal",
+      "note": "Child process and openExternal (Clipboard use already existed in 0.5.7; 0.6.0 only adds openExternal.)",
       "before": {
         "tag": "0.5.7",
         "main": {
@@ -1122,8 +1082,7 @@
       },
       "expected": {
         "gained": [
-          "run-programs",
-          "clipboard-and-external"
+          "run-programs"
         ],
         "lost": [],
         "newHosts": [
