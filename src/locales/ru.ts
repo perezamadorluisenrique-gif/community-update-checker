@@ -89,6 +89,7 @@ const ru: Messages = {
   'view.released': 'Выпущен: {date}',
   'view.authorNoNotes': 'Автор не написал примечаний к выпуску.',
   'view.openOnGitHub': 'Открыть на GitHub',
+  'view.moreVersions': 'Ещё {count} более старых версий не показаны. Все выпуски есть на GitHub.',
   'view.inspect': 'Проверить',
   'view.inspectLabel': 'Проверить {name} в Plugin Inspector (откроется веб-страница)',
 

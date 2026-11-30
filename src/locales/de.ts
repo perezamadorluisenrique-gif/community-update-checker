@@ -89,6 +89,7 @@ const de: Messages = {
   'view.released': 'Veröffentlicht am {date}',
   'view.authorNoNotes': 'Der Autor hat keine Versionshinweise geschrieben.',
   'view.openOnGitHub': 'Auf GitHub öffnen',
+  'view.moreVersions': '{count} ältere Versionen werden nicht angezeigt. Alle Releases stehen auf GitHub.',
   'view.inspect': 'Prüfen',
   'view.inspectLabel': '{name} im Plugin Inspector prüfen (öffnet eine Webseite)',
 
