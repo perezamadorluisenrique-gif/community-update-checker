@@ -75,7 +75,7 @@ function* viewSteps(src: string): Generator<void, Views, void> {
 
   const addLiteral = (start: number, end: number) => {
     const text = src.slice(start, end);
-    literals.push({ start, end, text, data: hasLongRun(text) });
+    literals.push({ start, end, text, data: text.length > DATA_RUN && hasLongRun(text) });
   };
 
   // Reads a template literal's static text from i (just past "`" or "}"); returns the offset after it.
@@ -158,7 +158,9 @@ function* viewSteps(src: string): Generator<void, Views, void> {
     } else if (isIdent(c)) {
       const start = i;
       while (i < n && isIdent(src.charCodeAt(i))) i++;
-      regexOk = KEYWORDS_BEFORE_REGEX.has(src.slice(start, i));
+      // Every keyword is 2 to 10 lowercase letters: only those names are looked up.
+      const len = i - start;
+      regexOk = len >= 2 && len <= 10 && c >= 97 && c <= 122 && KEYWORDS_BEFORE_REGEX.has(src.slice(start, i));
     } else {
       if (c === 123) depth++;
       else if (c === 125) {
@@ -177,16 +179,22 @@ function* viewSteps(src: string): Generator<void, Views, void> {
 
   // Blank by character ranges: the text between ranges is kept as slices, each range becomes spaces with
   // its line breaks kept, so offsets and line numbers hold. Linear, and far cheaper than a per-unit copy.
+  const spaces: string[] = [];
+  const space = (len: number) => (len < 256 ? (spaces[len] ??= ' '.repeat(len)) : ' '.repeat(len));
   const blank = (ranges: Array<[number, number]>): string => {
     ranges.sort((a, b) => a[0] - b[0]);
     const parts: string[] = [];
     let at = 0;
+    let nl = -1; // the first line break at or after `from`, moved forward only, so the search stays linear
     for (const [s, e] of ranges) {
       if (e <= at) continue;
       const from = Math.max(s, at);
       parts.push(src.slice(at, from));
-      const gap = src.slice(from, e);
-      parts.push(gap.includes('\n') ? gap.replace(/[^\n]/g, ' ') : ' '.repeat(e - from));
+      if (nl !== n && nl < from) {
+        nl = src.indexOf('\n', from);
+        if (nl === -1) nl = n;
+      }
+      parts.push(nl >= e ? space(e - from) : src.slice(from, e).replace(/[^\n]/g, ' '));
       at = e;
     }
     parts.push(src.slice(at));
@@ -274,12 +282,18 @@ function hasWebFetch(code: string, kept: string): boolean {
 
 function capabilitiesOf(v: Views): Capability[] {
   const { code, kept } = v;
+  // Each pattern runs only when its literal word is in the text: same result, far less work on big bundles.
+  const any = (text: string, ...words: string[]) => words.some((w) => text.includes(w));
   const has: Record<Capability, boolean> = {
-    network: NET_MODULE.test(kept) || hasWebFetch(code, kept) || OBSIDIAN_REQUEST.test(code) || GLOBAL_FETCH.test(code) || NETWORK_OBJECTS.test(code),
-    'files-outside-vault': FS_MODULE.test(kept),
-    'run-programs': PROCESS_MODULE.test(kept) || ELECTRON_SHELL.test(code),
-    'dynamic-code': hasEvalCall(code) || NEW_FUNCTION.test(code),
-    'clipboard-and-external': CLIPBOARD.test(code),
+    network:
+      (any(kept, 'http', 'net', 'tls', 'dgram') && NET_MODULE.test(kept)) ||
+      (code.includes('fetch') && (hasWebFetch(code, kept) || GLOBAL_FETCH.test(code))) ||
+      (code.includes('request') && OBSIDIAN_REQUEST.test(code)) ||
+      (any(code, 'XMLHttpRequest', 'WebSocket', 'EventSource', 'sendBeacon') && NETWORK_OBJECTS.test(code)),
+    'files-outside-vault': kept.includes('fs') && FS_MODULE.test(kept),
+    'run-programs': (kept.includes('child_process') && PROCESS_MODULE.test(kept)) || (code.includes('shell.') && ELECTRON_SHELL.test(code)),
+    'dynamic-code': (code.includes('eval') && hasEvalCall(code)) || (code.includes('Function') && NEW_FUNCTION.test(code)),
+    'clipboard-and-external': any(code, 'clipboard', 'openExternal') && CLIPBOARD.test(code),
   };
   return CAPABILITIES.filter((c) => has[c]);
 }
@@ -317,16 +331,23 @@ interface Hosts {
 function hostsOf(literals: Literal[]): Hosts {
   const used = new Set<string>();
   const mentioned = new Set<string>();
+  // Bundles repeat the same few hosts many times: each raw host is cleaned and classified once.
+  const seen = new Map<string, { host: string; doc: boolean } | null>();
   for (const lit of literals) {
     const text = lit.text;
     if (!text.includes('://')) continue;
     URL_RE.lastIndex = 0;
     for (let m = URL_RE.exec(text); m; m = URL_RE.exec(text)) {
-      const host = cleanHost(m[1]);
-      if (!host) continue;
-      const lead = text.slice(0, m.index);
-      const direct = /^\s*$/.test(lead) || /\b(?:href|src|action)\s*=\s*\\?["']?$/i.test(lead);
-      (direct && !isDocHost(host) ? used : mentioned).add(host);
+      let known = seen.get(m[1]);
+      if (known === undefined) {
+        const host = cleanHost(m[1]);
+        known = host ? { host, doc: isDocHost(host) } : null;
+        seen.set(m[1], known);
+      }
+      if (!known) continue;
+      const lead = m.index ? text.slice(0, m.index) : '';
+      const direct = !lead || /^\s*$/.test(lead) || /\b(?:href|src|action)\s*=\s*\\?["']?$/i.test(lead);
+      (direct && !known.doc ? used : mentioned).add(known.host);
     }
   }
   for (const h of used) mentioned.delete(h);
