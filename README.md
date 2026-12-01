@@ -23,6 +23,7 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 - **Held by rules.** If another plugin holds an update back (see **Extension API**), it is listed under **Held by rules** with who holds it and why. **Update now** installs it anyway.
 - **Compatibility.** An update that needs a newer Obsidian than yours is listed apart, with the version it needs, and is never offered.
 - **Theme updates.** Community themes installed in the vault are checked too, the same way Obsidian's own **Settings → Appearance → Themes → Check for updates** does, and listed in their own **Theme updates** section with **Update** or **Update all themes**. Updating downloads the new `theme.css` and `manifest.json` first and only then replaces them (the old files are put back if writing fails); the theme in use is applied again at once. **Ignore this version**, **Snooze** and **Wait before offering an update** work for themes as they do for plugins. A theme that needs a newer Obsidian than yours is listed with the version it needs; if an older release of it still supports your Obsidian (the theme's `versions.json`), that one is offered instead, as Obsidian does. Turn it off with **Check themes too**.
+- **What each plugin can do.** The **Show what each plugin can do** command lists every installed plugin with what its code can do (web requests, files outside the vault, other programs, text run as code, clipboard and other apps) and since which version. Filter by one capability, or save the table as a note. See **What each plugin can do** below.
 - **Plugin health.** Flags plugins that were **removed from the directory** (with the reason), have had **no release in two or more years**, or are **not from the directory** (installed by hand or with BRAT).
 
 ## Network use
@@ -37,7 +38,7 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 - When another plugin asks for a plugin to be installed (**Extension API**, `install`) and you agree, it reads the plugin list, finds that release on the GitHub API and downloads its files from there.
 - When you choose **Install an earlier version**, it lists the plugin's releases from the GitHub API and downloads `main.js`, `manifest.json` and `styles.css` from the release you pick.
 
-Snoozing and waiting are worked out on your device; they send nothing.
+Snoozing and waiting are worked out on your device; they send nothing. **Keep track of what each plugin can do** reads only the files already in your vault and sends nothing.
 
 Nothing about your vault, notes or settings is sent. The requests do reveal your IP address to GitHub, as any download would. Turn off **Check shortly after Obsidian starts** and set **Check every** to *Never* to check only when you ask.
 
@@ -46,6 +47,14 @@ Nothing about your vault, notes or settings is sent. The requests do reveal your
 Under each available update Update Radar says what the new version starts doing that the installed one does not, in five groups: making web requests (with the new addresses), reading or writing files outside the vault, running other programs, running text as code, and using the clipboard or opening outside links. It also lists, in a closed section, new addresses that are only mentioned, changes to `manifest.json` (author, minimum Obsidian version, desktop only, funding link), a large change in size and code that looks obfuscated. If something is gained, **Update** and **Update all** ask you first.
 
 These are hints from reading the code, not a verdict: code that does harm can hide from this check, and harmless code can trigger it. Update Radar never says a plugin is safe. If it cannot read the files it says "Could not inspect this update", never "no changes". It was tested against 34 real pairs of plugin releases (`tests/corpus/`).
+
+## What each plugin can do
+
+With **Keep track of what each plugin can do** on (the default), Update Radar reads every installed plugin's `main.js` as text, in the background, about 25 seconds after Obsidian starts, with the same check as above. It reads a plugin again only when its version or file size changes, and works in small slices so Obsidian stays responsive (100 plugins of 500 KB take under 3 seconds in the test suite).
+
+**Show what each plugin can do** opens the table: one row per installed plugin, its version and what it can do. Each capability says since which version: "since 1.4.0" when Update Radar saw the version that brought it, "at least since 1.2.0" when it was already there at the first read. **Save as note** writes the table, with the current filter, to a note named **What each plugin can do** (replaced each time) and opens it.
+
+The same caution applies: these are hints from reading the code, never a verdict.
 
 ## Commands
 
@@ -57,6 +66,7 @@ These are hints from reading the code, not a verdict: code that does harm can hi
 | Update all themes | Installs every theme update that is available and compatible. |
 | Install an earlier version of a plugin | Choose a plugin, then one of its previous releases, and install it. |
 | Snooze updates of a plugin | Choose a plugin, then how long (1, 7, 30 or 90 days) to hide its updates. |
+| Show what each plugin can do | Opens the table of installed plugins by capability, with "since version" and **Save as note**. |
 
 ## Settings
 
@@ -70,6 +80,7 @@ These are hints from reading the code, not a verdict: code that does harm can hi
 | Show more plugins by the author | on | Lists, closed, the author's other plugins you have not installed at the bottom of the update view. See **More plugins by Siulved54** below. |
 | Look at what an update changes before offering it | on | Reads the new files as text and shows, under each update, what it starts doing that the installed version does not. See **What an update changes** below. |
 | Ask before installing an update that gains capabilities | on | Update and Update all list the new capabilities and ask first. |
+| Keep track of what each plugin can do | on | Reads installed plugins' `main.js` in the background (no network) for **Show what each plugin can do**. |
 | Check themes too | on | Also checks the community themes installed in the vault. Nothing is requested for themes when none is installed. |
 
 ## Extension API
