@@ -9,6 +9,7 @@ renames the `Unreleased` heading below to that version.
 - New: **see what each installed plugin can do.** The **Show what each plugin can do** command lists every installed plugin with what its code can do: make web requests, read or write files outside the vault, start other programs, run text as code, use the clipboard or open other apps. Each capability says since which version Update Radar has seen it. Filter by one capability, or save the table as a note.
 - Update Radar reads the installed `main.js` files in the background, in small slices, and only again when a plugin changes. Nothing is downloaded or sent. Turn it off with **Keep track of what each plugin can do**.
 - Faster inspection of large plugins.
+- Extension API: hold providers are asked again when the inspection of an update finishes, so a hold can depend on `getInspection`.
 
 ## 0.10.0
 

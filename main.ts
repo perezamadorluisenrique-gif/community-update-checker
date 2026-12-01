@@ -366,8 +366,11 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
         }
       }
     };
+    const inspected = queue.length > 0;
     await Promise.all([worker(), worker()]);
     await this.saveSettings();
+    // Holds may depend on the inspection (`getInspection`): ask them again now that it is there.
+    if (inspected) this.rebuildKeepingRemotes();
     this.refreshUi();
   }
 

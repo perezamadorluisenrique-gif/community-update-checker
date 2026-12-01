@@ -162,7 +162,7 @@ export interface UpdateRadarApiV1 {
   beforeInstall(id: string, handler: BeforeInstallHandler): Disposer;
   /** Adds entries to the menu of every plugin row. Registering an id again replaces it. */
   rowActions(id: string, provider: RowActionsProvider): Disposer;
-  /** Holds updates back. Registering an id again replaces it. Call `refresh()` after your rules change. */
+  /** Holds updates back. Registering an id again replaces it. Call `refresh()` after your rules change. Providers are asked again when an inspection finishes (0.11.0), so a hold can depend on `getInspection`. */
   holds(id: string, provider: HoldProvider): Disposer;
   /** The GitHub release `version` of `repo` (cached), or null. */
   release(repo: string, version: string): Promise<ReleaseNotes | null>;
