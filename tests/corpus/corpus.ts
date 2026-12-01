@@ -9,7 +9,7 @@
 //   node tests/corpus/corpus.ts --list             one line per pair
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -49,7 +49,10 @@ export async function ensureFile(pair: Pair, side: Side, kind: Kind): Promise<st
   mkdirSync(CACHE, { recursive: true });
   const buf = await download(spec.url);
   if (sha256(buf) !== spec.sha256) throw new Error(`SHA-256 differs for ${spec.url}`);
-  writeFileSync(path, buf);
+  // Two test files may download the same file at once: write aside and rename, so a reader never sees half a file.
+  const tmp = `${path}.${process.pid}.tmp`;
+  writeFileSync(tmp, buf);
+  renameSync(tmp, path);
   return path;
 }
 

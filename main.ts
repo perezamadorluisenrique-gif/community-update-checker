@@ -1,4 +1,4 @@
-import { Notice, Plugin, PluginSettingTab, Setting, apiVersion, requestUrl } from 'obsidian';
+import { Notice, Plugin, PluginSettingTab, Setting, TFile, apiVersion, normalizePath, requestUrl } from 'obsidian';
 import type { App, SettingDefinitionItem } from 'obsidian';
 
 import { activeTheme, canReload, installUpdate, listInstalled, pluginDir, reloadPlugin, reloadTheme } from './internal.ts';
@@ -11,6 +11,9 @@ import type { NewFiles, ReleaseEntry } from './src/rollback.ts';
 import { VIEW_TYPE, UpdatesView } from './view.ts';
 import type { Host } from './view.ts';
 import { MAX_BYTES, compare } from './src/inspect.ts';
+import { needsScan, parseHistory, prune, record, scan } from './src/capabilities.ts';
+import type { CapabilityHistory } from './src/capabilities.ts';
+import { CapabilitiesModal } from './capabilities-modal.ts';
 import { gainedLines, parseInspections } from './src/inspect-ui.ts';
 import type { InspectionState } from './src/inspect-ui.ts';
 import type { Comparison } from './src/inspect.ts';
@@ -29,6 +32,8 @@ import type { InstalledTheme, ThemeEntry, ThemeHoldChange, ThemeHolds, ThemeRepo
 const RAW = 'https://raw.githubusercontent.com/obsidianmd/obsidian-releases/HEAD/';
 const DIRECTORY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const STARTUP_DELAY_MS = 15_000;
+/** The first read of what installed plugins can do waits until the startup check has had its turn. */
+const CAPS_DELAY_MS = 25_000;
 const TICK_MS = 10 * 60 * 1000;
 const PARALLEL = 4;
 
@@ -56,11 +61,13 @@ interface Settings {
   inspectUpdates: boolean;
   /** Ask before installing an update that gains capabilities. */
   confirmGains: boolean;
+  /** Read every installed plugin's main.js in the background and remember what it can do since which version. */
+  trackCapabilities: boolean;
   /** Ignored versions, snoozes and the wait clock of themes, keyed by theme name. */
   themeHolds: ThemeHolds;
 }
 
-const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, snoozed: {}, seen: {}, minAgeDays: 0, lastChecked: 0, includePrereleases: false, checkThemes: true, showMore: true, inspectUpdates: true, confirmGains: true, themeHolds: { ignored: {}, snoozed: {}, seen: {} } };
+const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, snoozed: {}, seen: {}, minAgeDays: 0, lastChecked: 0, includePrereleases: false, checkThemes: true, showMore: true, inspectUpdates: true, confirmGains: true, trackCapabilities: true, themeHolds: { ignored: {}, snoozed: {}, seen: {} } };
 
 /** What we keep of the directory between runs: only the installed plugins, so the file stays small. */
 interface DirectoryCache {
@@ -74,6 +81,8 @@ interface Stored extends Settings {
   cache?: DirectoryCache;
   /** `id@version` -> result of the inspection; only the updates still pending are kept. */
   inspections?: Record<string, Comparison>;
+  /** Plugin id -> what its installed version can do, and since which version. */
+  capabilities?: CapabilityHistory;
 }
 
 export default class PluginUpdateCheckerPlugin extends Plugin implements Host, RollbackHost {
@@ -85,6 +94,11 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
   /** `id@version` -> what the update changes; null when it could not be inspected (tried again at the next check). */
   private inspections = new Map<string, Comparison | null>();
   private inspecting = new Set<string>();
+  private capHistory: CapabilityHistory = {};
+  private capScan: Promise<void> | null = null;
+  private capScanAgain = false;
+  private capsModal: CapabilitiesModal | null = null;
+  private loaded = false;
   private statusEl: HTMLElement | null = null;
   private releases = new Map<string, ReleaseInfo | null>();
   private releaseLists = new Map<string, unknown>();
@@ -141,7 +155,15 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       showMore: data?.showMore !== false,
       inspectUpdates: data?.inspectUpdates !== false,
       confirmGains: data?.confirmGains !== false,
+      trackCapabilities: data?.trackCapabilities !== false,
     };
+    delete (this.settings as Partial<Stored>).capabilities;
+    delete (this.settings as Partial<Stored>).inspections;
+    delete (this.settings as Partial<Stored>).cache;
+    this.capHistory = parseHistory(data?.capabilities);
+    this.loaded = true;
+    // A plugin installed or rolled back through Update Radar is read again at once.
+    this.api?.on('installed', () => void this.scanCapabilities());
     this.cache = data?.cache ?? null;
     this.inspections = parseInspections(data?.inspections);
 
@@ -152,6 +174,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     this.addCommand({ id: 'install-earlier', name: t('command.installEarlier'), icon: 'history', callback: () => void this.chooseEarlier() });
     this.addCommand({ id: 'snooze-plugin', name: t('command.snoozePlugin'), icon: 'bell-off', callback: () => void this.chooseSnooze() });
     this.addCommand({ id: 'update-all', name: t('command.updateAll'), icon: 'download', callback: () => void this.updateAll() });
+    this.addCommand({ id: 'show-capabilities', name: t('command.capabilities'), icon: 'shield', callback: () => this.openCapabilities() });
     this.addCommand({ id: 'update-all-themes', name: t('command.updateAllThemes'), icon: 'palette', callback: () => void this.updateAllThemes() });
     this.addSettingTab(new UpdateCheckerSettingTab(this.app, this));
 
@@ -162,6 +185,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       if (this.settings.checkOnStartup) {
         this.registerTimer(() => void this.check(false), STARTUP_DELAY_MS);
       }
+      this.registerTimer(() => void this.scanCapabilities(), CAPS_DELAY_MS);
       // One cheap tick decides whether the interval has passed, so changing it needs no re-registering.
       this.registerInterval(
         window.setInterval(() => {
@@ -172,6 +196,8 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
   }
 
   onunload() {
+    this.loaded = false;
+    this.capsModal?.close();
     this.statusEl?.remove();
     this.extensions.close();
     this.api = null;
@@ -188,8 +214,101 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       const done = key ? this.inspections.get(key) : null;
       if (key && done) inspections[key] = done;
     }
-    const stored: Stored = { ...this.settings, cache: this.cache ?? undefined, inspections };
+    const stored: Stored = { ...this.settings, cache: this.cache ?? undefined, inspections, capabilities: this.capHistory };
     await this.saveData(stored);
+  }
+
+  /** The "What each plugin can do" window; starts a read of anything new first. */
+  openCapabilities() {
+    this.capsModal?.close();
+    const modal = new CapabilitiesModal(this.app, {
+      installed: () => listInstalled(this.app) ?? [],
+      history: () => this.capHistory,
+      scanning: () => this.capScan !== null,
+      tracking: () => this.settings.trackCapabilities,
+      saveNote: (markdown) => this.saveCapabilitiesNote(markdown),
+      closed: () => {
+        if (this.capsModal === modal) this.capsModal = null;
+      },
+    });
+    this.capsModal = modal;
+    modal.open();
+    void this.scanCapabilities();
+  }
+
+  private async saveCapabilitiesNote(markdown: string) {
+    const path = normalizePath(`${t('caps.title').replace(/[\\/:*?"<>|#^[\]]/g, '-')}.md`);
+    try {
+      const existing = this.app.vault.getAbstractFileByPath(path);
+      const file = existing instanceof TFile ? existing : await this.app.vault.create(path, markdown);
+      if (existing instanceof TFile) await this.app.vault.modify(existing, markdown);
+      this.capsModal?.close();
+      await this.app.workspace.getLeaf(true).openFile(file);
+    } catch (e) {
+      new Notice(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  /**
+   * Reads, in the background, every installed plugin whose files changed since the last read, and
+   * records what it can do. Cheap when nothing changed (one file size per plugin). A call while a read
+   * runs makes it go round once more at the end.
+   */
+  scanCapabilities(): Promise<void> {
+    if (!this.settings.trackCapabilities) return Promise.resolve();
+    if (this.capScan) {
+      this.capScanAgain = true;
+      return this.capScan;
+    }
+    this.capScan = (async () => {
+      try {
+        do {
+          this.capScanAgain = false;
+          await this.scanCapabilitiesOnce();
+        } while (this.capScanAgain && this.loaded);
+      } catch (e) {
+        console.warn('Update Radar: reading what plugins can do failed', e);
+      } finally {
+        this.capScan = null;
+        this.capsModal?.render();
+      }
+    })();
+    this.capsModal?.render();
+    return this.capScan;
+  }
+
+  private async scanCapabilitiesOnce() {
+    const installed = listInstalled(this.app);
+    if (!installed) return;
+    const adapter = this.app.vault.adapter;
+    const versions = new Map(installed.map((p) => [p.id, p.version]));
+    const before = Object.keys(this.capHistory).length;
+    this.capHistory = prune(this.capHistory, installed.map((p) => p.id));
+    const changed = Object.keys(this.capHistory).length !== before;
+    const todo: string[] = [];
+    for (const p of installed) {
+      const stat = await adapter.stat(`${pluginDir(this.app, p.id)}/main.js`);
+      if (stat && stat.size <= MAX_BYTES && needsScan(this.capHistory[p.id], p.version, stat.size)) todo.push(p.id);
+    }
+    const read = await scan(
+      todo,
+      {
+        read: async (id) => {
+          try {
+            return await adapter.read(`${pluginDir(this.app, id)}/main.js`);
+          } catch {
+            return null;
+          }
+        },
+        now: () => performance.now(),
+        pause: () => new Promise((resolve) => window.setTimeout(resolve, 0)),
+        alive: () => this.loaded && this.settings.trackCapabilities,
+      },
+      (id, capabilities, bytes) => {
+        this.capHistory[id] = record(this.capHistory[id], versions.get(id) ?? '', bytes, capabilities, Date.now());
+      },
+    );
+    if (read || changed) await this.saveSettings();
   }
 
   applyStatusBar() {
@@ -247,8 +366,11 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
         }
       }
     };
+    const inspected = queue.length > 0;
     await Promise.all([worker(), worker()]);
     await this.saveSettings();
+    // Holds may depend on the inspection (`getInspection`): ask them again now that it is there.
+    if (inspected) this.rebuildKeepingRemotes();
     this.refreshUi();
   }
 
@@ -873,6 +995,7 @@ const TEXT = {
   showMore: { name: t('setting.showMore.name'), desc: t('setting.showMore.desc') },
   inspectUpdates: { name: t('setting.inspect.name'), desc: t('setting.inspect.desc') },
   confirmGains: { name: t('setting.confirmGains.name'), desc: t('setting.confirmGains.desc') },
+  trackCapabilities: { name: t('setting.trackCaps.name'), desc: t('setting.trackCaps.desc') },
 };
 
 class UpdateCheckerSettingTab extends PluginSettingTab {
@@ -898,6 +1021,7 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
       { ...TEXT.showMore, control: { type: 'toggle', key: 'showMore', defaultValue: DEFAULT_SETTINGS.showMore } },
       { ...TEXT.inspectUpdates, control: { type: 'toggle', key: 'inspectUpdates', defaultValue: DEFAULT_SETTINGS.inspectUpdates } },
       { ...TEXT.confirmGains, control: { type: 'toggle', key: 'confirmGains', defaultValue: DEFAULT_SETTINGS.confirmGains } },
+      { ...TEXT.trackCapabilities, control: { type: 'toggle', key: 'trackCapabilities', defaultValue: DEFAULT_SETTINGS.trackCapabilities } },
       ...(moreDefinitions() as SettingDefinitionItem[]),
     ];
   }
@@ -913,6 +1037,7 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
     if (key === 'minAgeDays') this.plugin.rebuildKeepingRemotes();
     if (key === 'statusBar') this.plugin.applyStatusBar();
     if (key === 'showMore') this.plugin.refreshViews();
+    if (key === 'trackCapabilities' && value) void this.plugin.scanCapabilities();
     if (key === 'inspectUpdates') {
       if (value) void this.plugin.inspectPending();
       else this.plugin.refreshViews();
@@ -982,6 +1107,11 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
       .setName(TEXT.confirmGains.name)
       .setDesc(TEXT.confirmGains.desc)
       .addToggle((t) => t.setValue(this.plugin.settings.confirmGains).onChange((v) => this.setControlValue('confirmGains', v)));
+
+    new Setting(containerEl)
+      .setName(TEXT.trackCapabilities.name)
+      .setDesc(TEXT.trackCapabilities.desc)
+      .addToggle((t) => t.setValue(this.plugin.settings.trackCapabilities).onChange((v) => this.setControlValue('trackCapabilities', v)));
 
     renderMore(this.containerEl, (el) => new Setting(el));
   }

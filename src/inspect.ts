@@ -59,12 +59,11 @@ function hasLongRun(text: string): boolean {
   return false;
 }
 
-// Turns UTF-16 code units back into a string (lone surrogates become U+FFFD, still one unit, so offsets hold).
-const UTF16 = new TextDecoder('utf-16le');
-const decodeUnits = (units: Uint16Array): string => UTF16.decode(units);
-
 /** Splits JavaScript into views. A heuristic lexer (no parser): good enough for bundled plugin code, and linear in time. */
-function views(src: string): Views {
+/** Characters the lexer reads between two pauses of a stepped inspection. */
+const LEX_STEP = 100_000;
+
+function* viewSteps(src: string): Generator<void, Views, void> {
   const n = src.length;
   const comment: Array<[number, number]> = [];
   const literals: Literal[] = [];
@@ -76,7 +75,7 @@ function views(src: string): Views {
 
   const addLiteral = (start: number, end: number) => {
     const text = src.slice(start, end);
-    literals.push({ start, end, text, data: hasLongRun(text) });
+    literals.push({ start, end, text, data: text.length > DATA_RUN && hasLongRun(text) });
   };
 
   // Reads a template literal's static text from i (just past "`" or "}"); returns the offset after it.
@@ -102,7 +101,12 @@ function views(src: string): Views {
   };
 
   let i = 0;
+  let pauseAt = LEX_STEP;
   while (i < n) {
+    if (i >= pauseAt) {
+      yield;
+      pauseAt = i + LEX_STEP;
+    }
     const c = src.charCodeAt(i);
     if (isSpace(c)) {
       i++;
@@ -154,7 +158,9 @@ function views(src: string): Views {
     } else if (isIdent(c)) {
       const start = i;
       while (i < n && isIdent(src.charCodeAt(i))) i++;
-      regexOk = KEYWORDS_BEFORE_REGEX.has(src.slice(start, i));
+      // Every keyword is 2 to 10 lowercase letters: only those names are looked up.
+      const len = i - start;
+      regexOk = len >= 2 && len <= 10 && c >= 97 && c <= 122 && KEYWORDS_BEFORE_REGEX.has(src.slice(start, i));
     } else {
       if (c === 123) depth++;
       else if (c === 125) {
@@ -171,17 +177,35 @@ function views(src: string): Views {
     }
   }
 
-  // Blank by character ranges on a copy of the UTF-16 code units: linear, and no string per literal.
-  const units = new Uint16Array(n);
-  for (let k = 0; k < n; k++) units[k] = src.charCodeAt(k);
+  // Blank by character ranges: the text between ranges is kept as slices, each range becomes spaces with
+  // its line breaks kept, so offsets and line numbers hold. Linear, and far cheaper than a per-unit copy.
+  const spaces: string[] = [];
+  const space = (len: number) => (len < 256 ? (spaces[len] ??= ' '.repeat(len)) : ' '.repeat(len));
   const blank = (ranges: Array<[number, number]>): string => {
-    const out = units.slice();
-    for (const [s, e] of ranges) for (let k = s; k < e; k++) if (out[k] !== 10) out[k] = 32;
-    return decodeUnits(out);
+    ranges.sort((a, b) => a[0] - b[0]);
+    const parts: string[] = [];
+    let at = 0;
+    let nl = -1; // the first line break at or after `from`, moved forward only, so the search stays linear
+    for (const [s, e] of ranges) {
+      if (e <= at) continue;
+      const from = Math.max(s, at);
+      parts.push(src.slice(at, from));
+      if (nl !== n && nl < from) {
+        nl = src.indexOf('\n', from);
+        if (nl === -1) nl = n;
+      }
+      parts.push(nl >= e ? space(e - from) : src.slice(from, e).replace(/[^\n]/g, ' '));
+      at = e;
+    }
+    parts.push(src.slice(at));
+    return parts.join('');
   };
   const spans = (ls: Literal[]): Array<[number, number]> => ls.map((l) => [l.start, l.end]);
+  yield;
+  const code = blank([...comment, ...spans(literals)]);
+  yield;
   return {
-    code: blank([...comment, ...spans(literals)]),
+    code,
     kept: blank([...comment, ...spans(literals.filter((l) => l.data))]),
     literals: literals.filter((l) => !l.data),
   };
@@ -258,12 +282,18 @@ function hasWebFetch(code: string, kept: string): boolean {
 
 function capabilitiesOf(v: Views): Capability[] {
   const { code, kept } = v;
+  // Each pattern runs only when its literal word is in the text: same result, far less work on big bundles.
+  const any = (text: string, ...words: string[]) => words.some((w) => text.includes(w));
   const has: Record<Capability, boolean> = {
-    network: NET_MODULE.test(kept) || hasWebFetch(code, kept) || OBSIDIAN_REQUEST.test(code) || GLOBAL_FETCH.test(code) || NETWORK_OBJECTS.test(code),
-    'files-outside-vault': FS_MODULE.test(kept),
-    'run-programs': PROCESS_MODULE.test(kept) || ELECTRON_SHELL.test(code),
-    'dynamic-code': hasEvalCall(code) || NEW_FUNCTION.test(code),
-    'clipboard-and-external': CLIPBOARD.test(code),
+    network:
+      (any(kept, 'http', 'net', 'tls', 'dgram') && NET_MODULE.test(kept)) ||
+      (code.includes('fetch') && (hasWebFetch(code, kept) || GLOBAL_FETCH.test(code))) ||
+      (code.includes('request') && OBSIDIAN_REQUEST.test(code)) ||
+      (any(code, 'XMLHttpRequest', 'WebSocket', 'EventSource', 'sendBeacon') && NETWORK_OBJECTS.test(code)),
+    'files-outside-vault': kept.includes('fs') && FS_MODULE.test(kept),
+    'run-programs': (kept.includes('child_process') && PROCESS_MODULE.test(kept)) || (code.includes('shell.') && ELECTRON_SHELL.test(code)),
+    'dynamic-code': (code.includes('eval') && hasEvalCall(code)) || (code.includes('Function') && NEW_FUNCTION.test(code)),
+    'clipboard-and-external': any(code, 'clipboard', 'openExternal') && CLIPBOARD.test(code),
   };
   return CAPABILITIES.filter((c) => has[c]);
 }
@@ -301,16 +331,23 @@ interface Hosts {
 function hostsOf(literals: Literal[]): Hosts {
   const used = new Set<string>();
   const mentioned = new Set<string>();
+  // Bundles repeat the same few hosts many times: each raw host is cleaned and classified once.
+  const seen = new Map<string, { host: string; doc: boolean } | null>();
   for (const lit of literals) {
     const text = lit.text;
     if (!text.includes('://')) continue;
     URL_RE.lastIndex = 0;
     for (let m = URL_RE.exec(text); m; m = URL_RE.exec(text)) {
-      const host = cleanHost(m[1]);
-      if (!host) continue;
-      const lead = text.slice(0, m.index);
-      const direct = /^\s*$/.test(lead) || /\b(?:href|src|action)\s*=\s*\\?["']?$/i.test(lead);
-      (direct && !isDocHost(host) ? used : mentioned).add(host);
+      let known = seen.get(m[1]);
+      if (known === undefined) {
+        const host = cleanHost(m[1]);
+        known = host ? { host, doc: isDocHost(host) } : null;
+        seen.set(m[1], known);
+      }
+      if (!known) continue;
+      const lead = m.index ? text.slice(0, m.index) : '';
+      const direct = !lead || /^\s*$/.test(lead) || /\b(?:href|src|action)\s*=\s*\\?["']?$/i.test(lead);
+      (direct && !known.doc ? used : mentioned).add(known.host);
     }
   }
   for (const h of used) mentioned.delete(h);
@@ -355,13 +392,28 @@ export interface Obfuscation {
   hexNames: number;
 }
 
+const HEX_NAME = /^_0x[0-9a-f]{4,}$/;
+/** [\w$] without the u flag: ASCII letters, digits, _ and $. */
+const isWord = (c: number) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36;
+
 function obfuscationOf(v: Views): Obfuscation {
   const encoded = v.literals.map((l) => l.text).filter((t) => t.length >= 8 && /^[A-Za-z0-9+/=]+$/.test(t));
-  const names = v.code.match(/[A-Za-z_$][\w$]*/g) ?? [];
-  const hex = names.filter((n) => /^_0x[0-9a-f]{4,}$/.test(n)).length;
+  // Identifiers as /[A-Za-z_$][\w$]*/g would find them, counted without building an array of names.
+  const code = v.code;
+  let names = 0;
+  let hex = 0;
+  for (let i = 0; i < code.length; ) {
+    const c = code.charCodeAt(i);
+    if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36) {
+      const start = i++;
+      while (i < code.length && isWord(code.charCodeAt(i))) i++;
+      names++;
+      if (c === 95 && i - start >= 7 && code.startsWith('_0x', start) && HEX_NAME.test(code.slice(start, i))) hex++;
+    } else i++;
+  }
   return {
     encodedEntropy: encoded.length >= MIN_ENCODED ? entropy(encoded.join('')) : 0,
-    hexNames: names.length ? hex / names.length : 0,
+    hexNames: names ? hex / names : 0,
   };
 }
 
@@ -414,17 +466,32 @@ export interface Inspection {
 
 const byteLength = (s: string) => new TextEncoder().encode(s).length;
 
-/** What one main.js can do, as far as its text shows. */
-export function inspect(main: string): Inspection {
-  const v = views(main);
+/**
+ * The same inspection in small steps, for background work: the caller may yield to the interface
+ * between steps (each `next()` runs one step; the last returns the result).
+ */
+export function* inspectSteps(main: string): Generator<void, Inspection, void> {
+  const v = yield* viewSteps(main);
+  yield;
+  const capabilities = capabilitiesOf(v);
+  yield;
   const { used, mentioned } = hostsOf(v.literals);
   return {
-    capabilities: capabilitiesOf(v),
+    capabilities,
     hosts: [...used].sort(),
     mentioned: [...mentioned].sort(),
     obfuscation: obfuscationOf(v),
     bytes: byteLength(main),
   };
+}
+
+/** What one main.js can do, as far as its text shows. */
+export function inspect(main: string): Inspection {
+  const steps = inspectSteps(main);
+  for (;;) {
+    const r = steps.next();
+    if (r.done) return r.value;
+  }
 }
 
 export interface Comparison {
