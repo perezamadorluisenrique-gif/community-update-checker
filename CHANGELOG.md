@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.11.1
+
+- Links a short guide, "How to tell if an Obsidian plugin is abandoned", from the flag that marks a plugin with no release in two years.
+
 ## 0.11.0
 
 - New: **see what each installed plugin can do.** The **Show what each plugin can do** command lists every installed plugin with what its code can do: make web requests, read or write files outside the vault, start other programs, run text as code, use the clipboard or open other apps. Each capability says since which version Update Radar has seen it. Filter by one capability, or save the table as a note.
