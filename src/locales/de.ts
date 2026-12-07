@@ -74,6 +74,7 @@ const de: Messages = {
   'view.reason': 'Grund: {reason}',
   'flag.removed': 'Aus dem Verzeichnis entfernt',
   'flag.stale': 'Seit über 2 Jahren kein Release',
+  'flag.staleHelp': 'So erkennst du es',
   'flag.notListed': 'Nicht aus dem Verzeichnis',
   'view.earlierSection': 'Frühere Version installieren ({count})',
   'view.earlierHelp': 'Nach einem Update ist etwas schiefgegangen? Wähle eine Erweiterung und eines ihrer früheren Releases auf GitHub.',

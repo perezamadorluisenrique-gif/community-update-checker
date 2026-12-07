@@ -74,6 +74,7 @@ const ru: Messages = {
   'view.reason': 'Причина: {reason}',
   'flag.removed': 'Удалён из каталога',
   'flag.stale': 'Нет релизов более 2 лет',
+  'flag.staleHelp': 'Как понять',
   'flag.notListed': 'Не из каталога',
   'view.earlierSection': 'Установить предыдущую версию ({count})',
   'view.earlierHelp': 'Что-то пошло не так после обновления? Выберите плагин и один из его прежних релизов на GitHub.',

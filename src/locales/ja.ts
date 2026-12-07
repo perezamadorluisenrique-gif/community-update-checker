@@ -72,6 +72,7 @@ const ja: Messages = {
   'view.reason': '理由: {reason}',
   'flag.removed': 'ディレクトリから削除済み',
   'flag.stale': '2 年以上リリースなし',
+  'flag.staleHelp': '見分け方',
   'flag.notListed': 'ディレクトリのプラグインではない',
   'view.earlierSection': '以前のバージョンをインストール（{count}）',
   'view.earlierHelp': 'アップデート後に問題が出ましたか？ プラグインを選び、GitHub にあるその以前のリリースを選んでください。',

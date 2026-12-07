@@ -77,6 +77,7 @@ const en = {
   'view.reason': 'Reason: {reason}',
   'flag.removed': 'Removed from the directory',
   'flag.stale': 'No release in 2+ years',
+  'flag.staleHelp': 'How to tell',
   'flag.notListed': 'Not from the directory',
   'view.earlierSection': 'Install an earlier version ({count})',
   'view.earlierHelp': 'Went wrong after an update? Pick a plugin and one of its previous releases from GitHub.',

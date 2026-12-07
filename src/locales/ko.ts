@@ -72,6 +72,7 @@ const ko: Messages = {
   'view.reason': '이유: {reason}',
   'flag.removed': '디렉터리에서 제거됨',
   'flag.stale': '2년 이상 릴리스 없음',
+  'flag.staleHelp': '확인 방법',
   'flag.notListed': '디렉터리의 플러그인이 아님',
   'view.earlierSection': '이전 버전 설치({count})',
   'view.earlierHelp': '업데이트 후에 문제가 생겼나요? 플러그인을 고르고 GitHub의 이전 릴리스 중 하나를 선택하세요.',

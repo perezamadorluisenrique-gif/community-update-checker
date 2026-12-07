@@ -74,6 +74,7 @@ const ptBR: Messages = {
   'view.reason': 'Motivo: {reason}',
   'flag.removed': 'Removido do diretório',
   'flag.stale': 'Sem versão há mais de 2 anos',
+  'flag.staleHelp': 'Como saber',
   'flag.notListed': 'Não veio do diretório',
   'view.earlierSection': 'Instalar uma versão anterior ({count})',
   'view.earlierHelp': 'Algo deu errado depois de uma atualização? Escolha um plugin e uma de suas versões anteriores no GitHub.',

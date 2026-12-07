@@ -74,6 +74,7 @@ const es: Messages = {
   'view.reason': 'Motivo: {reason}',
   'flag.removed': 'Retirado del directorio',
   'flag.stale': 'Sin versiones en más de 2 años',
+  'flag.staleHelp': 'Cómo saberlo',
   'flag.notListed': 'No procede del directorio',
   'view.earlierSection': 'Instalar una versión anterior ({count})',
   'view.earlierHelp': '¿Algo salió mal tras una actualización? Elige un complemento y una de sus versiones anteriores de GitHub.',
