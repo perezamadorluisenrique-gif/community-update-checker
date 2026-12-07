@@ -2,10 +2,10 @@ import { ItemView, MarkdownRenderer, Menu, apiVersion, setIcon } from 'obsidian'
 import type { WorkspaceLeaf } from 'obsidian';
 
 import type { RowAction } from './src/api.ts';
-import { inspectUrl } from './src/inspect.ts';
+import { guideUrl, inspectUrl } from './src/inspect.ts';
 import { formatAge } from './src/health.ts';
 import { SNOOZE_DAYS } from './src/holds.ts';
-import { t } from './src/i18n.ts';
+import { getLocale, t } from './src/i18n.ts';
 import type { HealthFlag } from './src/health.ts';
 import { notInstalled, openHub } from './src/more-hub.ts';
 import { neutralizeNotes } from './src/notes.ts';
@@ -200,7 +200,10 @@ export class UpdatesView extends ItemView {
       const days = r.health.daysSinceRelease;
       this.title(row, r, days === null ? r.plugin.version : days < 1 ? t('view.lastReleaseToday') : t('view.lastRelease', { age: formatAge(days) }));
       const flags = row.createDiv({ cls: 'puc-flags' });
-      for (const f of r.health.flags) flags.createSpan({ cls: `puc-flag puc-flag-${f}`, text: flagText(f) });
+      for (const f of r.health.flags) {
+        flags.createSpan({ cls: `puc-flag puc-flag-${f}`, text: flagText(f) });
+        if (f === 'stale') flags.createEl('a', { cls: 'puc-inspect puc-help', text: t('flag.staleHelp'), href: guideUrl(getLocale()) });
+      }
       if (r.health.removedReason) row.createDiv({ cls: 'puc-note', text: t('view.reason', { reason: r.health.removedReason }) });
     }, t('view.healthEmpty'));
 

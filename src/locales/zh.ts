@@ -72,6 +72,7 @@ const zh: Messages = {
   'view.reason': '原因：{reason}',
   'flag.removed': '已从目录中移除',
   'flag.stale': '超过 2 年没有发行',
+  'flag.staleHelp': '如何判断',
   'flag.notListed': '不来自插件目录',
   'view.earlierSection': '安装早期版本（{count}）',
   'view.earlierHelp': '更新后出问题了？从 GitHub 上选择一个插件及其以前的发行版。',

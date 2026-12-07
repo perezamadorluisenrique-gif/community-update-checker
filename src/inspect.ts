@@ -10,6 +10,14 @@ export function inspectUrl(id: string): string {
   return `${INSPECTOR}?q=${encodeURIComponent(id)}`;
 }
 
+// "How to tell" next to a "No release in 2+ years" flag: the guide on our own site, in Spanish for a Spanish
+// interface and in English otherwise. A plain link: nothing is requested until the user clicks it.
+const GUIDE = 'https://perezamadorluisenrique-gif.github.io/plugin-inspector/';
+
+export function guideUrl(locale: string): string {
+  return locale === 'es' ? `${GUIDE}es/abandonados/` : `${GUIDE}abandoned/`;
+}
+
 /** Larger files are not analysed: the download is refused. */
 export const MAX_BYTES = 20 * 1024 * 1024;
 

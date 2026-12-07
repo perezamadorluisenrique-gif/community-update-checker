@@ -74,6 +74,7 @@ const fr: Messages = {
   'view.reason': 'Raison : {reason}',
   'flag.removed': 'Retiré du répertoire',
   'flag.stale': 'Aucune version depuis plus de 2 ans',
+  'flag.staleHelp': 'Comment savoir',
   'flag.notListed': 'Ne vient pas du répertoire',
   'view.earlierSection': 'Installer une version antérieure ({count})',
   'view.earlierHelp': 'Un problème après une mise à jour ? Choisissez un module et l’une de ses versions précédentes sur GitHub.',
