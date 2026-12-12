@@ -1,15 +1,22 @@
-import { Notice, Plugin, PluginSettingTab, Setting, apiVersion, requestUrl } from 'obsidian';
+import { Notice, Plugin, PluginSettingTab, Setting, TFile, apiVersion, normalizePath, requestUrl } from 'obsidian';
 import type { App, SettingDefinitionItem } from 'obsidian';
 
 import { activeTheme, canReload, installUpdate, listInstalled, pluginDir, reloadPlugin, reloadTheme } from './internal.ts';
 import { createExtensions } from './src/api.ts';
 import type { InstallIntent, InstallResult, InstalledEvent, ReportSummary, RowAction, UpdateRadarApiV1 } from './src/api.ts';
-import { InstallRequestModal, PluginPicker, SnoozePicker, VersionModal } from './rollback-modal.ts';
-import type { RollbackHost, Target } from './rollback-modal.ts';
-import { applyFiles, checkManifest, releaseByTag, selectAssets, versionToIgnore } from './src/rollback.ts';
+import { CapabilityConfirmModal, InstallRequestModal, PluginPicker, SnoozePicker, VersionModal } from './rollback-modal.ts';
+import type { ConfirmItem, RollbackHost, Target } from './rollback-modal.ts';
+import { applyFiles, checkManifest, releaseByTag, releasesSince, selectAssets, versionToIgnore } from './src/rollback.ts';
 import type { NewFiles, ReleaseEntry } from './src/rollback.ts';
 import { VIEW_TYPE, UpdatesView } from './view.ts';
 import type { Host } from './view.ts';
+import { MAX_BYTES, compare } from './src/inspect.ts';
+import { needsScan, parseHistory, prune, record, scan } from './src/capabilities.ts';
+import type { CapabilityHistory } from './src/capabilities.ts';
+import { CapabilitiesModal } from './capabilities-modal.ts';
+import { gainedLines, parseInspections } from './src/inspect-ui.ts';
+import type { InspectionState } from './src/inspect-ui.ts';
+import type { Comparison } from './src/inspect.ts';
 import { applyExtHolds, buildReports, newerVersions, pendingUpdates } from './src/report.ts';
 import { DAY_MS, MAX_SNOOZE_DAYS, WAIT_DAYS, nextSeen, parseMinAgeDays, parseSeen, parseSnoozed, pruneSnoozed } from './src/holds.ts';
 import type { Holds, SeenEntry } from './src/holds.ts';
@@ -27,6 +34,8 @@ import type { HintSettings } from './src/pro-hint.ts';
 const RAW = 'https://raw.githubusercontent.com/obsidianmd/obsidian-releases/HEAD/';
 const DIRECTORY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const STARTUP_DELAY_MS = 15_000;
+/** The first read of what installed plugins can do waits until the startup check has had its turn. */
+const CAPS_DELAY_MS = 25_000;
 const TICK_MS = 10 * 60 * 1000;
 const PARALLEL = 4;
 
@@ -48,11 +57,19 @@ interface Settings extends HintSettings {
   includePrereleases: boolean;
   /** Also check the installed community themes. */
   checkThemes: boolean;
+  /** List the author's other plugins at the bottom of the update view. */
+  showMore: boolean;
+  /** Look at what an update changes (downloads the new files) before offering it. */
+  inspectUpdates: boolean;
+  /** Ask before installing an update that gains capabilities. */
+  confirmGains: boolean;
+  /** Read every installed plugin's main.js in the background and remember what it can do since which version. */
+  trackCapabilities: boolean;
   /** Ignored versions, snoozes and the wait clock of themes, keyed by theme name. */
   themeHolds: ThemeHolds;
 }
 
-const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, snoozed: {}, seen: {}, minAgeDays: 0, lastChecked: 0, includePrereleases: false, checkThemes: true, themeHolds: { ignored: {}, snoozed: {}, seen: {} }, ...HINT_DEFAULTS, proHintShown: {} };
+const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, snoozed: {}, seen: {}, minAgeDays: 0, lastChecked: 0, includePrereleases: false, checkThemes: true, showMore: true, inspectUpdates: true, confirmGains: true, trackCapabilities: true, themeHolds: { ignored: {}, snoozed: {}, seen: {} }, ...HINT_DEFAULTS, proHintShown: {} };
 
 /** Where Update Radar shows a Pro tip; each is the `ref` of the Pro page it opens. */
 export type ProTipPlace = 'ur-update-all' | 'ur-rollback';
@@ -69,6 +86,10 @@ interface DirectoryCache {
 
 interface Stored extends Settings {
   cache?: DirectoryCache;
+  /** `id@version` -> result of the inspection; only the updates still pending are kept. */
+  inspections?: Record<string, Comparison>;
+  /** Plugin id -> what its installed version can do, and since which version. */
+  capabilities?: CapabilityHistory;
 }
 
 export default class PluginUpdateCheckerPlugin extends Plugin implements Host, RollbackHost {
@@ -77,10 +98,27 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
   checking = false;
   updating = false;
   private cache: DirectoryCache | null = null;
+  /** `id@version` -> what the update changes; null when it could not be inspected (tried again at the next check). */
+  private inspections = new Map<string, Comparison | null>();
+  private inspecting = new Set<string>();
+  private capHistory: CapabilityHistory = {};
+  private capScan: Promise<void> | null = null;
+  private capScanAgain = false;
+  private capsModal: CapabilitiesModal | null = null;
+  private loaded = false;
   private statusEl: HTMLElement | null = null;
   private releases = new Map<string, ReleaseInfo | null>();
+  private releaseLists = new Map<string, unknown>();
   /** Installed themes as the last check saw them. Kept apart from `reports`: the extension API is about plugins only. */
   themeReports: ThemeReport[] = [];
+
+  get showMore(): boolean {
+    return this.settings.showMore;
+  }
+
+  installedIds(): Set<string> {
+    return new Set((listInstalled(this.app) ?? []).map((p) => p.id));
+  }
   private themeDirectory: { fetchedAt: number; entries: Map<string, ThemeEntry> } | null = null;
   private extensions = createExtensions((message, error) => console.warn(message, error), { set: (fn, ms) => window.setTimeout(fn, ms), clear: (handle) => window.clearTimeout(handle as number) });
   /** What other plugins use: `app.plugins.getPlugin('update-radar').api`. Null while unloaded. */
@@ -109,6 +147,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       install: (id, version) => this.installRequested(id, version),
       busy: () => this.checking || this.updating,
       refresh: () => this.rebuildKeepingRemotes(),
+      inspection: (id, version) => this.inspections.get(`${id}@${version}`) ?? null,
     });
     const data = (await this.loadData()) as Partial<Stored> | null;
     this.settings = {
@@ -121,8 +160,20 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       themeHolds: parseThemeHolds(data?.themeHolds, Date.now()),
       checkThemes: data?.checkThemes !== false,
       ...cleanHintSettings(data),
+      showMore: data?.showMore !== false,
+      inspectUpdates: data?.inspectUpdates !== false,
+      confirmGains: data?.confirmGains !== false,
+      trackCapabilities: data?.trackCapabilities !== false,
     };
+    delete (this.settings as Partial<Stored>).capabilities;
+    delete (this.settings as Partial<Stored>).inspections;
+    delete (this.settings as Partial<Stored>).cache;
+    this.capHistory = parseHistory(data?.capabilities);
+    this.loaded = true;
+    // A plugin installed or rolled back through Update Radar is read again at once.
+    this.api?.on('installed', () => void this.scanCapabilities());
     this.cache = data?.cache ?? null;
+    this.inspections = parseInspections(data?.inspections);
 
     this.registerView(VIEW_TYPE, (leaf) => new UpdatesView(leaf, this));
     this.addRibbonIcon('package-check', t('ribbon.updates'), () => void this.openView());
@@ -131,6 +182,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     this.addCommand({ id: 'install-earlier', name: t('command.installEarlier'), icon: 'history', callback: () => void this.chooseEarlier() });
     this.addCommand({ id: 'snooze-plugin', name: t('command.snoozePlugin'), icon: 'bell-off', callback: () => void this.chooseSnooze() });
     this.addCommand({ id: 'update-all', name: t('command.updateAll'), icon: 'download', callback: () => void this.updateAll() });
+    this.addCommand({ id: 'show-capabilities', name: t('command.capabilities'), icon: 'shield', callback: () => this.openCapabilities() });
     this.addCommand({ id: 'update-all-themes', name: t('command.updateAllThemes'), icon: 'palette', callback: () => void this.updateAllThemes() });
     this.addSettingTab(new UpdateCheckerSettingTab(this.app, this));
 
@@ -141,6 +193,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       if (this.settings.checkOnStartup) {
         this.registerTimer(() => void this.check(false), STARTUP_DELAY_MS);
       }
+      this.registerTimer(() => void this.scanCapabilities(), CAPS_DELAY_MS);
       // One cheap tick decides whether the interval has passed, so changing it needs no re-registering.
       this.registerInterval(
         window.setInterval(() => {
@@ -151,6 +204,8 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
   }
 
   onunload() {
+    this.loaded = false;
+    this.capsModal?.close();
     this.statusEl?.remove();
     this.extensions.close();
     this.api = null;
@@ -161,8 +216,107 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
   }
 
   async saveSettings() {
-    const stored: Stored = { ...this.settings, cache: this.cache ?? undefined };
+    const inspections: Record<string, Comparison> = {};
+    for (const r of this.reports) {
+      const key = r.update ? `${r.plugin.id}@${r.update.available}` : '';
+      const done = key ? this.inspections.get(key) : null;
+      if (key && done) inspections[key] = done;
+    }
+    const stored: Stored = { ...this.settings, cache: this.cache ?? undefined, inspections, capabilities: this.capHistory };
     await this.saveData(stored);
+  }
+
+  /** The "What each plugin can do" window; starts a read of anything new first. */
+  openCapabilities() {
+    this.capsModal?.close();
+    const modal = new CapabilitiesModal(this.app, {
+      installed: () => listInstalled(this.app) ?? [],
+      history: () => this.capHistory,
+      scanning: () => this.capScan !== null,
+      tracking: () => this.settings.trackCapabilities,
+      saveNote: (markdown) => this.saveCapabilitiesNote(markdown),
+      closed: () => {
+        if (this.capsModal === modal) this.capsModal = null;
+      },
+    });
+    this.capsModal = modal;
+    modal.open();
+    void this.scanCapabilities();
+  }
+
+  private async saveCapabilitiesNote(markdown: string) {
+    const path = normalizePath(`${t('caps.title').replace(/[\\/:*?"<>|#^[\]]/g, '-')}.md`);
+    try {
+      const existing = this.app.vault.getAbstractFileByPath(path);
+      const file = existing instanceof TFile ? existing : await this.app.vault.create(path, markdown);
+      if (existing instanceof TFile) await this.app.vault.modify(existing, markdown);
+      this.capsModal?.close();
+      await this.app.workspace.getLeaf(true).openFile(file);
+    } catch (e) {
+      new Notice(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  /**
+   * Reads, in the background, every installed plugin whose files changed since the last read, and
+   * records what it can do. Cheap when nothing changed (one file size per plugin). A call while a read
+   * runs makes it go round once more at the end.
+   */
+  scanCapabilities(): Promise<void> {
+    if (!this.settings.trackCapabilities) return Promise.resolve();
+    if (this.capScan) {
+      this.capScanAgain = true;
+      return this.capScan;
+    }
+    this.capScan = (async () => {
+      try {
+        do {
+          this.capScanAgain = false;
+          await this.scanCapabilitiesOnce();
+        } while (this.capScanAgain && this.loaded);
+      } catch (e) {
+        console.warn('Update Radar: reading what plugins can do failed', e);
+      } finally {
+        this.capScan = null;
+        this.capsModal?.render();
+      }
+    })();
+    this.capsModal?.render();
+    return this.capScan;
+  }
+
+  private async scanCapabilitiesOnce() {
+    const installed = listInstalled(this.app);
+    if (!installed) return;
+    const adapter = this.app.vault.adapter;
+    const versions = new Map(installed.map((p) => [p.id, p.version]));
+    const before = Object.keys(this.capHistory).length;
+    this.capHistory = prune(this.capHistory, installed.map((p) => p.id));
+    const changed = Object.keys(this.capHistory).length !== before;
+    const todo: string[] = [];
+    for (const p of installed) {
+      const stat = await adapter.stat(`${pluginDir(this.app, p.id)}/main.js`);
+      if (stat && stat.size <= MAX_BYTES && needsScan(this.capHistory[p.id], p.version, stat.size)) todo.push(p.id);
+    }
+    const read = await scan(
+      todo,
+      {
+        read: async (id) => {
+          try {
+            return await adapter.read(`${pluginDir(this.app, id)}/main.js`);
+          } catch {
+            return null;
+          }
+        },
+        now: () => performance.now(),
+        pause: () => new Promise((resolve) => window.setTimeout(resolve, 0)),
+        alive: () => this.loaded && this.settings.trackCapabilities,
+      },
+      (id, capabilities, bytes) => {
+        this.capHistory[id] = record(this.capHistory[id], versions.get(id) ?? '', bytes, capabilities, Date.now());
+      },
+    );
+    if (read || changed) await this.saveSettings();
   }
 
   applyStatusBar() {
@@ -175,6 +329,69 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       this.statusEl = null;
     }
     this.refreshUi();
+  }
+
+  refreshViews() {
+    this.refreshUi();
+  }
+
+  /** What the update of this row changes; null when inspection is off or has not started. */
+  inspectionOf(r: PluginReport): InspectionState | null {
+    if (!this.settings.inspectUpdates || !r.update || r.update.state === 'current') return null;
+    const key = `${r.plugin.id}@${r.update.available}`;
+    if (this.inspecting.has(key)) return { kind: 'pending' };
+    if (!this.inspections.has(key)) return null;
+    const result = this.inspections.get(key);
+    return result ? { kind: 'done', result } : { kind: 'failed' };
+  }
+
+  /**
+   * Downloads the new main.js and manifest.json of every pending update (the same release the update
+   * installs), reads the installed ones from disk and keeps the comparison. Never throws: a failure is
+   * shown as "could not inspect", never as "no changes".
+   */
+  async inspectPending(): Promise<void> {
+    if (!this.settings.inspectUpdates) return;
+    const todo = this.reports.filter((r) => r.repo && r.update && (r.update.state === 'update' || r.update.state === 'waiting' || r.update.state === 'held'));
+    const queue = todo.filter((r) => !this.inspections.get(`${r.plugin.id}@${r.update?.available ?? ''}`));
+    const worker = async () => {
+      for (let r = queue.shift(); r; r = queue.shift()) {
+        const key = `${r.plugin.id}@${r.update?.available ?? ''}`;
+        this.inspecting.add(key);
+        this.refreshUi();
+        try {
+          const base = `https://github.com/${r.repo}/releases/latest/download/`;
+          const [main, manifest] = await Promise.all([this.fetchText(`${base}main.js`), this.fetchText(`${base}manifest.json`)]);
+          if (main.length > MAX_BYTES) throw new Error('too large');
+          const dir = pluginDir(this.app, r.plugin.id);
+          const adapter = this.app.vault.adapter;
+          const before = { main: await adapter.read(`${dir}/main.js`), manifest: await adapter.read(`${dir}/manifest.json`) };
+          this.inspections.set(key, compare(before, { main, manifest }));
+        } catch {
+          this.inspections.set(key, null);
+        } finally {
+          this.inspecting.delete(key);
+        }
+      }
+    };
+    const inspected = queue.length > 0;
+    await Promise.all([worker(), worker()]);
+    await this.saveSettings();
+    // Holds may depend on the inspection (`getInspection`): ask them again now that it is there.
+    if (inspected) this.rebuildKeepingRemotes();
+    this.refreshUi();
+  }
+
+  /** Lists what the updates gain and asks; true when nothing is gained, the setting is off or the user agrees. */
+  private async confirmGains(list: PluginReport[]): Promise<boolean> {
+    if (!this.settings.confirmGains) return true;
+    const items: ConfirmItem[] = [];
+    for (const r of list) {
+      const s = this.inspectionOf(r);
+      if (s?.kind === 'done' && s.result.gained.length) items.push({ plugin: r.plugin.name, version: r.update?.available ?? '', lines: gainedLines(s.result) });
+    }
+    if (!items.length) return true;
+    return new CapabilityConfirmModal(this.app, items, list.length).ask();
   }
 
   private refreshUi() {
@@ -275,8 +492,10 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       });
       await this.checkThemes(now);
       this.settings.lastChecked = Date.now();
+      for (const [k, v] of this.inspections) if (!v) this.inspections.delete(k);
       await this.saveSettings();
       this.extensions.emit('checked', { reports: this.reports.map((r) => this.summary(r)), manual });
+      void this.inspectPending();
       if (manual) new Notice(checkedNotice(pendingUpdates(this.reports).length, pendingThemes(this.themeReports).length, this.themeReports.length > 0));
     } catch (e) {
       // No connection is the usual cause; stay quiet unless the user asked.
@@ -414,9 +633,11 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     return this.extensions.actionsFor({ id: r.plugin.id, name: r.plugin.name, version: r.plugin.version, repo: r.repo, state: r.update?.state ?? 'none' });
   }
 
-  async update(report: PluginReport, bulk = 1): Promise<boolean> {
+  async update(report: PluginReport, bulk = 1, confirmed = false): Promise<boolean> {
     const remote = report.update?.remote;
     if (!remote || !report.repo || this.updating) return false;
+    if (!confirmed && !(await this.confirmGains([report]))) return false;
+    if (this.updating) return false;
     this.updating = true;
     this.refreshUi();
     let installed: InstalledEvent | null = null;
@@ -452,8 +673,9 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       new Notice(t('notice.noUpdates'));
       return;
     }
+    if (!(await this.confirmGains(todo))) return;
     let done = 0;
-    for (const r of todo) if (await this.update(r, todo.length)) done++;
+    for (const r of todo) if (await this.update(r, todo.length, true)) done++;
     new Notice(t('notice.updatedCount', { done, total: todo.length }));
     if (done >= TIP_MIN_UPDATES && this.takeProTip('ur-update-all')) {
       this.pendingTip = 'ur-update-all';
@@ -746,6 +968,20 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     }
   }
 
+  /** One request for the plugin's recent releases, cached, so several skipped versions show their notes together. */
+  async changesSince(repo: string, installed: string, available: string): Promise<ReleaseEntry[]> {
+    try {
+      let json = this.releaseLists.get(repo);
+      if (json === undefined) {
+        json = await this.fetchJson(`https://api.github.com/repos/${repo}/releases?per_page=100`);
+        this.releaseLists.set(repo, json);
+      }
+      return releasesSince(json, installed, available);
+    } catch {
+      return [];
+    }
+  }
+
   async release(repo: string, version: string): Promise<ReleaseInfo | null> {
     const key = `${repo}@${version}`;
     if (this.releases.has(key)) return this.releases.get(key) ?? null;
@@ -794,6 +1030,10 @@ const TEXT = {
   includePrereleases: { name: t('setting.includePrereleases.name'), desc: t('setting.includePrereleases.desc') },
   checkThemes: { name: t('setting.checkThemes.name'), desc: t('setting.checkThemes.desc') },
   proHints: { name: t('setting.proHints.name'), desc: t('setting.proHints.desc') },
+  showMore: { name: t('setting.showMore.name'), desc: t('setting.showMore.desc') },
+  inspectUpdates: { name: t('setting.inspect.name'), desc: t('setting.inspect.desc') },
+  confirmGains: { name: t('setting.confirmGains.name'), desc: t('setting.confirmGains.desc') },
+  trackCapabilities: { name: t('setting.trackCaps.name'), desc: t('setting.trackCaps.desc') },
 };
 
 class UpdateCheckerSettingTab extends PluginSettingTab {
@@ -817,6 +1057,10 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
       { ...TEXT.includePrereleases, control: { type: 'toggle', key: 'includePrereleases', defaultValue: DEFAULT_SETTINGS.includePrereleases } },
       { ...TEXT.checkThemes, control: { type: 'toggle', key: 'checkThemes', defaultValue: DEFAULT_SETTINGS.checkThemes } },
       { ...TEXT.proHints, control: { type: 'toggle', key: 'proHints', defaultValue: DEFAULT_SETTINGS.proHints } },
+      { ...TEXT.showMore, control: { type: 'toggle', key: 'showMore', defaultValue: DEFAULT_SETTINGS.showMore } },
+      { ...TEXT.inspectUpdates, control: { type: 'toggle', key: 'inspectUpdates', defaultValue: DEFAULT_SETTINGS.inspectUpdates } },
+      { ...TEXT.confirmGains, control: { type: 'toggle', key: 'confirmGains', defaultValue: DEFAULT_SETTINGS.confirmGains } },
+      { ...TEXT.trackCapabilities, control: { type: 'toggle', key: 'trackCapabilities', defaultValue: DEFAULT_SETTINGS.trackCapabilities } },
       ...(moreDefinitions() as SettingDefinitionItem[]),
     ];
   }
@@ -831,6 +1075,12 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
     await this.plugin.saveSettings();
     if (key === 'minAgeDays') this.plugin.rebuildKeepingRemotes();
     if (key === 'statusBar') this.plugin.applyStatusBar();
+    if (key === 'showMore') this.plugin.refreshViews();
+    if (key === 'trackCapabilities' && value) void this.plugin.scanCapabilities();
+    if (key === 'inspectUpdates') {
+      if (value) void this.plugin.inspectPending();
+      else this.plugin.refreshViews();
+    }
     if (key === 'checkThemes' && !value) {
       this.plugin.themeReports = [];
       this.plugin.rebuildThemes();
@@ -887,6 +1137,26 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
       .setName(TEXT.proHints.name)
       .setDesc(TEXT.proHints.desc)
       .addToggle((t) => t.setValue(this.plugin.settings.proHints).onChange((v) => this.setControlValue('proHints', v)));
+
+    new Setting(containerEl)
+      .setName(TEXT.showMore.name)
+      .setDesc(TEXT.showMore.desc)
+      .addToggle((t) => t.setValue(this.plugin.settings.showMore).onChange((v) => this.setControlValue('showMore', v)));
+
+    new Setting(containerEl)
+      .setName(TEXT.inspectUpdates.name)
+      .setDesc(TEXT.inspectUpdates.desc)
+      .addToggle((t) => t.setValue(this.plugin.settings.inspectUpdates).onChange((v) => this.setControlValue('inspectUpdates', v)));
+
+    new Setting(containerEl)
+      .setName(TEXT.confirmGains.name)
+      .setDesc(TEXT.confirmGains.desc)
+      .addToggle((t) => t.setValue(this.plugin.settings.confirmGains).onChange((v) => this.setControlValue('confirmGains', v)));
+
+    new Setting(containerEl)
+      .setName(TEXT.trackCapabilities.name)
+      .setDesc(TEXT.trackCapabilities.desc)
+      .addToggle((t) => t.setValue(this.plugin.settings.trackCapabilities).onChange((v) => this.setControlValue('trackCapabilities', v)));
 
     renderMore(this.containerEl, (el) => new Setting(el));
   }

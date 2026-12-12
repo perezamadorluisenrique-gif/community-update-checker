@@ -258,3 +258,64 @@ export class InstallRequestModal extends Modal {
     }
   }
 }
+
+/** One update that gains capabilities: its name, version and the lines to show. */
+export interface ConfirmItem {
+  plugin: string;
+  version: string;
+  lines: string[];
+}
+
+/**
+ * Asked before Update or Update all installs something that gains capabilities. Lists them as hints,
+ * never as a verdict. Resolves true only on "Update anyway"; closing the window or Cancel is false.
+ */
+export class CapabilityConfirmModal extends Modal {
+  private answer: (ok: boolean) => void = () => {};
+  private answered = false;
+
+  constructor(
+    app: App,
+    private readonly items: ConfirmItem[],
+    private readonly total: number,
+  ) {
+    super(app);
+  }
+
+  ask(): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.answer = resolve;
+      this.open();
+    });
+  }
+
+  private finish(ok: boolean) {
+    if (this.answered) return;
+    this.answered = true;
+    this.answer(ok);
+    this.close();
+  }
+
+  onOpen() {
+    this.modalEl.addClass('puc-modal');
+    this.setTitle(t('confirm.title'));
+    if (this.total > this.items.length) this.contentEl.createEl('p', { text: t('confirm.bulk', { count: this.items.length, total: this.total }) });
+    for (const item of this.items) {
+      this.contentEl.createEl('p', { text: t('confirm.body', { plugin: item.plugin, version: item.version }) });
+      const list = this.contentEl.createEl('ul', { cls: 'puc-gains' });
+      for (const line of item.lines) list.createEl('li', { text: line });
+    }
+    this.contentEl.createDiv({ cls: 'puc-note', text: t('confirm.hint') });
+    new Setting(this.contentEl)
+      .addButton((b) => b.setButtonText(t('confirm.go')).setWarning().onClick(() => this.finish(true)))
+      .addButton((b) => b.setButtonText(t('confirm.cancel')).setCta().onClick(() => this.finish(false)));
+  }
+
+  onClose() {
+    this.contentEl.empty();
+    if (!this.answered) {
+      this.answered = true;
+      this.answer(false);
+    }
+  }
+}

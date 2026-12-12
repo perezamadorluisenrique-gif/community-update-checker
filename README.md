@@ -14,6 +14,7 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 
 - **Updates in the status bar.** "3 plugin updates", hidden when there are none. Click it to open the list.
 - **A list of what changed.** Each row shows the installed version, the new one, and, when you open **Release notes**, the notes from the plugin's GitHub release, rendered as Markdown.
+- **Notes for every skipped version.** Several versions behind? **Release notes** shows each release between yours and the newest (up to 10), not just the last one.
 - **Update one or all.** The same installer Obsidian uses; enabled plugins are reloaded afterwards.
 - **Ignore this version.** Skips exactly that version; the next release shows up again. **Stop ignoring** brings it back.
 - **Snooze a plugin.** Hide every update of one plugin for 1, 7, 30 or 90 days, from its row, its right-click menu or the **Snooze updates of a plugin** command. It comes back on its own, or use **Unsnooze**. Health warnings still show.
@@ -22,7 +23,8 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 - **Held by rules.** If another plugin holds an update back (see **Extension API**), it is listed under **Held by rules** with who holds it and why. **Update now** installs it anyway.
 - **Compatibility.** An update that needs a newer Obsidian than yours is listed apart, with the version it needs, and is never offered.
 - **Theme updates.** Community themes installed in the vault are checked too, the same way Obsidian's own **Settings → Appearance → Themes → Check for updates** does, and listed in their own **Theme updates** section with **Update** or **Update all themes**. Updating downloads the new `theme.css` and `manifest.json` first and only then replaces them (the old files are put back if writing fails); the theme in use is applied again at once. **Ignore this version**, **Snooze** and **Wait before offering an update** work for themes as they do for plugins. A theme that needs a newer Obsidian than yours is listed with the version it needs; if an older release of it still supports your Obsidian (the theme's `versions.json`), that one is offered instead, as Obsidian does. Turn it off with **Check themes too**.
-- **Plugin health.** Flags plugins that were **removed from the directory** (with the reason), have had **no release in two or more years**, or are **not from the directory** (installed by hand or with BRAT).
+- **What each plugin can do.** The **Show what each plugin can do** command lists every installed plugin with what its code can do (web requests, files outside the vault, other programs, text run as code, clipboard and other apps) and since which version. Filter by one capability, or save the table as a note. See **What each plugin can do** below.
+- **Plugin health.** Flags plugins that were **removed from the directory** (with the reason), have had **no release in two or more years**, or are **not from the directory** (installed by hand or with BRAT). Next to a "No release in 2+ years" flag there is a "How to tell" link to [How to tell if an Obsidian plugin is abandoned](https://perezamadorluisenrique-gif.github.io/plugin-inspector/abandoned/). Check a whole plugin list in the browser: [Plugin Inspector](https://perezamadorluisenrique-gif.github.io/plugin-inspector/abandoned/#check).
 
 ## Network use
 
@@ -31,13 +33,28 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 - Once a day it reads three public files from `obsidianmd/obsidian-releases` (the plugin list, the removed list and the stats), the same ones Obsidian itself uses.
 - For each installed plugin from the directory, it reads that plugin's latest `manifest.json` from its GitHub releases, like Obsidian's own update check.
 - When at least one community theme is installed (and **Check themes too** is on), it reads the theme list `community-css-themes.json` from `obsidianmd/obsidian-releases` once a day, and for each installed theme from that list its `manifest.json` from the theme's repository on `raw.githubusercontent.com` (and its `versions.json` when the latest version needs a newer Obsidian). Updating a theme downloads `theme.css` and `manifest.json` from the theme's GitHub release, or from the repository when there is no release, like Obsidian. Unlike Obsidian, it does not report theme downloads to `releases.obsidian.md`.
-- When you open **Release notes** on a row, it reads that release from the GitHub API.
+- When an update is on offer and **Look at what an update changes before offering it** is on (the default), it downloads that plugin's new `main.js` and `manifest.json` from the same GitHub release the update would install, once per version (two requests, up to 20 MB), and reads the installed copies from your vault. The files are only read as text and compared; nothing is run. Turn the setting off and nothing extra is downloaded.
+- When you open **Release notes** on a row, it reads that plugin's recent releases (one request) from the GitHub API.
 - When another plugin asks for a plugin to be installed (**Extension API**, `install`) and you agree, it reads the plugin list, finds that release on the GitHub API and downloads its files from there.
 - When you choose **Install an earlier version**, it lists the plugin's releases from the GitHub API and downloads `main.js`, `manifest.json` and `styles.css` from the release you pick.
 
-Snoozing and waiting are worked out on your device; they send nothing. The Pro tips (see **Pro**) are fixed text inside the plugin and send nothing either.
+Snoozing and waiting are worked out on your device; they send nothing. **Keep track of what each plugin can do** reads only the files already in your vault and sends nothing. The Pro tips (see **Pro**) are fixed text inside the plugin and send nothing either.
 
 Nothing about your vault, notes or settings is sent. The requests do reveal your IP address to GitHub, as any download would. Turn off **Check shortly after Obsidian starts** and set **Check every** to *Never* to check only when you ask.
+
+## What an update changes
+
+Under each available update Update Radar says what the new version starts doing that the installed one does not, in five groups: making web requests (with the new addresses), reading or writing files outside the vault, running other programs, running text as code, and using the clipboard or opening outside links. It also lists, in a closed section, new addresses that are only mentioned, changes to `manifest.json` (author, minimum Obsidian version, desktop only, funding link), a large change in size and code that looks obfuscated. If something is gained, **Update** and **Update all** ask you first.
+
+These are hints from reading the code, not a verdict: code that does harm can hide from this check, and harmless code can trigger it. Update Radar never says a plugin is safe. If it cannot read the files it says "Could not inspect this update", never "no changes". It was tested against 34 real pairs of plugin releases (`tests/corpus/`).
+
+## What each plugin can do
+
+With **Keep track of what each plugin can do** on (the default), Update Radar reads every installed plugin's `main.js` as text, in the background, about 25 seconds after Obsidian starts, with the same check as above. It reads a plugin again only when its version or file size changes, and works in small slices so Obsidian stays responsive (100 plugins of 500 KB take under 3 seconds in the test suite).
+
+**Show what each plugin can do** opens the table: one row per installed plugin, its version and what it can do. Each capability says since which version: "since 1.4.0" when Update Radar saw the version that brought it, "at least since 1.2.0" when it was already there at the first read. **Save as note** writes the table, with the current filter, to a note named **What each plugin can do** (replaced each time) and opens it.
+
+The same caution applies: these are hints from reading the code, never a verdict.
 
 ## Commands
 
@@ -49,6 +66,7 @@ Nothing about your vault, notes or settings is sent. The requests do reveal your
 | Update all themes | Installs every theme update that is available and compatible. |
 | Install an earlier version of a plugin | Choose a plugin, then one of its previous releases, and install it. |
 | Snooze updates of a plugin | Choose a plugin, then how long (1, 7, 30 or 90 days) to hide its updates. |
+| Show what each plugin can do | Opens the table of installed plugins by capability, with "since version" and **Save as note**. |
 
 ## Settings
 
@@ -59,12 +77,16 @@ Nothing about your vault, notes or settings is sent. The requests do reveal your
 | Wait before offering an update | off | Days since Update Radar first saw the release: 1, 3, 7, 14 or 30. Off offers it at once. |
 | Show the update count in the status bar | on | Hidden at zero. Not shown on mobile. |
 | Include pre-releases when installing an earlier version | off | Also lists pre-releases. Drafts are never listed. |
+| Show more plugins by the author | on | Lists, closed, the author's other plugins you have not installed at the bottom of the update view. See **More plugins by Siulved54** below. |
+| Look at what an update changes before offering it | on | Reads the new files as text and shows, under each update, what it starts doing that the installed version does not. See **What an update changes** below. |
+| Ask before installing an update that gains capabilities | on | Update and Update all list the new capabilities and ask first. |
+| Keep track of what each plugin can do | on | Reads installed plugins' `main.js` in the background (no network) for **Show what each plugin can do**. |
 | Check themes too | on | Also checks the community themes installed in the vault. Nothing is requested for themes when none is installed. |
 | Show Pro tips | on | A one-line tip about Update Radar Pro in two places (see **Pro** below). Off hides them for good. |
 
 ## Extension API
 
-Other plugins can build on Update Radar. Version 1 (1.1 since Update Radar 0.6.0, `apiMinor: 1`) is available as `app.plugins.getPlugin('update-radar').api`; a plugin that loads before Update Radar waits for the workspace event `update-radar:api-ready`, which carries the same object. The types are in [`src/api.ts`](src/api.ts), a file with no imports that can be copied as it is. `apiVersion` only goes up on a breaking change. The API sends nothing anywhere, and it does nothing until a plugin calls it.
+Other plugins can build on Update Radar. Version 1 (1.2 since Update Radar 0.10.0, `apiMinor: 2`) is available as `app.plugins.getPlugin('update-radar').api`; a plugin that loads before Update Radar waits for the workspace event `update-radar:api-ready`, which carries the same object. The types are in [`src/api.ts`](src/api.ts), a file with no imports that can be copied as it is. `apiVersion` only goes up on a breaking change. The API sends nothing anywhere, and it does nothing until a plugin calls it.
 
 | Call | What it does |
 |---|---|
@@ -76,6 +98,7 @@ Other plugins can build on Update Radar. Version 1 (1.1 since Update Radar 0.6.0
 | `release(repo, version)` | The GitHub release (notes, date, link) of a version, cached; the same data as **Release notes**. |
 | `ignore(id, version)` | Skips exactly that version, like **Ignore this version**. |
 | `install(id, version)` | New in 1.1. Installs exactly that version of a directory plugin from its GitHub release, installed or not, and leaves it turned off. Update Radar always asks the user first, in its own window (plugin, version and repository), so nothing installs in silence; the answer is `{ ok, error? }` and it never throws. `beforeInstall` handlers run only for a plugin that is already installed. Check `typeof api.install === 'function'` to support 0.5.x. |
+| `getInspection(id, version)` | New in 1.2 (Update Radar 0.10.0, `apiMinor: 2`). What the pending update changes, from the inspection: `gained` and `lost` capabilities, `newHosts`, `manifest` changes, `sizeRatio`, `obfuscated`; or `null` when it was not inspected. Hints, not a verdict. Check `typeof api.getInspection === 'function'`. Since 0.11.0 hold providers are asked again once an inspection finishes. |
 | `busy()`, `refresh()` | Whether a check or install is running; redraw the list from the last check (no network). |
 
 Registering the same `id` again replaces the earlier registration. Everything an extension registered is dropped when Update Radar unloads, so register again on `update-radar:api-ready`.
@@ -86,7 +109,7 @@ Registering the same `id` again replaces the earlier registration. Everything an
 - The plugin directory only serves the latest version of each plugin, so **Install an earlier version** downloads from the plugin's GitHub releases instead. Everything is downloaded and checked first (it must be the same plugin, and not need a newer Obsidian than yours). Only then are `main.js`, `manifest.json` and `styles.css` replaced, and if writing fails the old files are put back. The plugin's `data.json` is never touched. The plugin is then turned off and on again. A release without `main.js` and `manifest.json` attached cannot be installed. An older version may not understand settings a newer one saved; Update Radar cannot know.
 - Release notes are shown with code-block languages removed and `[[links]]` escaped, so nothing in them runs and nothing in them touches your vault.
 - Plugins with updates are installed one at a time; this plugin's own update is installed last.
-- "No release in 2+ years" uses the directory's last-release date. Plenty of finished plugins are stable rather than abandoned; the flag is a prompt to look, not a verdict.
+- "No release in 2+ years" uses the directory's last-release date. Plenty of finished plugins are stable rather than abandoned; the flag is a prompt to look, not a verdict. [How to tell if a plugin is abandoned](https://perezamadorluisenrique-gif.github.io/plugin-inspector/abandoned/) lists the signs to check.
 - Versions are compared as semantic versions, so `1.10.0` is newer than `1.9.0` and a pre-release such as `2.0.0-beta.1` is older than `2.0.0`. A version that is not semver (four parts, a date) counts as an update whenever it differs, like Obsidian's own check.
 - "Wait before offering an update" counts from the day Update Radar first saw the release, because the manifest carries no date. That is never earlier than the real release, so a release is never offered too soon; on a fresh install the count starts that day.
 - Plugins that are not in the directory cannot be checked for updates and appear only under health.
@@ -103,6 +126,8 @@ Registering the same `id` again replaces the earlier registration. Everything an
 In Obsidian, open **Settings → Community plugins → Browse** and search for "Update Radar".
 
 ## More plugins by Siulved54
+
+This plugin shows static, text-only suggestions of the author's other free plugins in its own interface: three in its settings and, at the bottom of the update view, a closed list of the ones you have not installed (**Show more plugins by the author** turns that list off). The list is part of the plugin: no ads are loaded from the internet, nothing is tracked and nothing is installed. A **View** button only opens that plugin's page in Obsidian when you click it.
 
 | Plugin | What it does | Source |
 | --- | --- | --- |

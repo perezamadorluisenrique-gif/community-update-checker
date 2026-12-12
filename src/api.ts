@@ -134,19 +134,35 @@ export interface InstallResult {
   readonly error?: string;
 }
 
+/** What an update would change, from reading the new files as text. Hints, not a verdict. */
+export interface InspectionSummary {
+  /** Capabilities the new version starts using: `network`, `files-outside-vault`, `run-programs`, `dynamic-code`, `clipboard-and-external`. */
+  readonly gained: readonly string[];
+  readonly lost: readonly string[];
+  /** Addresses in the code that the installed version did not name. */
+  readonly newHosts: readonly string[];
+  readonly mentioned: readonly string[];
+  readonly manifest: readonly { readonly field: string; readonly from: string; readonly to: string }[];
+  /** Size of the new main.js over the installed one. */
+  readonly sizeRatio: number;
+  readonly obfuscated: boolean;
+}
+
 export interface UpdateRadarApiV1 {
   readonly apiVersion: 1;
-  /** Minor version, `1` since Update Radar 0.6.0 (adds `install`). Missing on 0.5.x. */
+  /** Minor version: `1` since Update Radar 0.6.0 (adds `install`), `2` since 0.10.0 (adds `getInspection`). Missing on 0.5.x. */
   readonly apiMinor?: number;
   /** The last check, a copy. Empty before the first check. */
   reports(): readonly ReportSummary[];
+  /** New in 1.2. What the pending update of `id` to `version` changes, or null when it was not inspected (off, not yet done, or it failed). A copy. */
+  getInspection(id: string, version: string): InspectionSummary | null;
   /** Listens for an event. Listeners are not awaited and a failing one affects nobody else. */
   on<E extends keyof UpdateRadarEvents>(event: E, listener: (payload: UpdateRadarEvents[E]) => void | Promise<void>): Disposer;
   /** Runs `handler` before every install. Registering an id again replaces it. */
   beforeInstall(id: string, handler: BeforeInstallHandler): Disposer;
   /** Adds entries to the menu of every plugin row. Registering an id again replaces it. */
   rowActions(id: string, provider: RowActionsProvider): Disposer;
-  /** Holds updates back. Registering an id again replaces it. Call `refresh()` after your rules change. */
+  /** Holds updates back. Registering an id again replaces it. Call `refresh()` after your rules change. Providers are asked again when an inspection finishes (0.11.0), so a hold can depend on `getInspection`. */
   holds(id: string, provider: HoldProvider): Disposer;
   /** The GitHub release `version` of `repo` (cached), or null. */
   release(repo: string, version: string): Promise<ReleaseNotes | null>;
@@ -169,7 +185,7 @@ export interface UpdateRadarApiV1 {
 
 export const API_VERSION = 1;
 /** 1.1: `install`. */
-export const API_MINOR = 1;
+export const API_MINOR = 2;
 
 /** Longest a `beforeInstall` handler may take before Update Radar goes on without it. */
 export const BEFORE_INSTALL_TIMEOUT_MS = 20_000;
@@ -188,6 +204,7 @@ export interface ApiHost {
   install(id: string, version: string): Promise<InstallResult>;
   busy(): boolean;
   refresh(): void;
+  inspection(id: string, version: string): InspectionSummary | null;
 }
 
 export interface Extensions {
@@ -379,6 +396,11 @@ export function createExtensions(log: (message: string, error: unknown) => void,
         apiVersion: API_VERSION,
         apiMinor: API_MINOR,
         reports: () => (closed ? [] : host.reports()),
+        getInspection: (id, version) => {
+          if (closed || typeof id !== 'string' || typeof version !== 'string') return null;
+          const found = host.inspection(id, version);
+          return found ? Object.freeze({ ...found, gained: [...found.gained], lost: [...found.lost], newHosts: [...found.newHosts], mentioned: [...found.mentioned], manifest: found.manifest.map((m) => ({ ...m })) }) : null;
+        },
         on,
         beforeInstall,
         rowActions,

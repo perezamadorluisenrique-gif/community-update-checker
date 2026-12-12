@@ -199,3 +199,13 @@ test('a release fetched by tag counts only when it is that version and not a dra
   assert.equal(releaseByTag({ message: 'Not Found' }, '1.2.0'), null);
   assert.equal(releaseByTag(null, '1.2.0'), null);
 });
+
+test('releasesSince lists the releases between installed and available, newest first', async () => {
+  const { releasesSince } = await import('../src/rollback.ts');
+  const rel = (tag: string, extra: Record<string, unknown> = {}) => ({ tag_name: tag, body: `notes ${tag}`, published_at: '2026-01-01T00:00:00Z', html_url: `https://x/${tag}`, ...extra });
+  const json = [rel('1.4.0'), rel('v1.3.0'), rel('1.2.1', { prerelease: true }), rel('1.2.0'), rel('1.1.0', { draft: true }), rel('1.0.0'), rel('nightly')];
+  assert.deepEqual(releasesSince(json, '1.0.0', '1.3.0').map((r) => r.version), ['1.3.0', '1.2.0']);
+  assert.deepEqual(releasesSince(json, '1.0.0', '1.2.1').map((r) => r.version), ['1.2.1', '1.2.0']);
+  assert.deepEqual(releasesSince(json, '1.4.0', '1.4.0'), []);
+  assert.deepEqual(releasesSince('nope', '1.0.0', '1.3.0'), []);
+});

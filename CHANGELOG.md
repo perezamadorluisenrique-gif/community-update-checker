@@ -4,6 +4,35 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.11.1
+
+- Links a short guide, "How to tell if an Obsidian plugin is abandoned", from the flag that marks a plugin with no release in two years.
+
+## 0.11.0
+
+- New: **see what each installed plugin can do.** The **Show what each plugin can do** command lists every installed plugin with what its code can do: make web requests, read or write files outside the vault, start other programs, run text as code, use the clipboard or open other apps. Each capability says since which version Update Radar has seen it. Filter by one capability, or save the table as a note.
+- Update Radar reads the installed `main.js` files in the background, in small slices, and only again when a plugin changes. Nothing is downloaded or sent. Turn it off with **Keep track of what each plugin can do**.
+- Faster inspection of large plugins.
+- Extension API: hold providers are asked again when the inspection of an update finishes, so a hold can depend on `getInspection`.
+
+## 0.10.0
+
+- New: **see what an update changes before you install it.** Under each available update, Update Radar now says what the new version starts doing that the installed one does not: making web requests (with the new addresses), reading or writing files outside the vault, running other programs, running text as code, using the clipboard or opening outside links. It also lists author and manifest changes and code that looks obfuscated. These are hints from reading the code, not a verdict.
+- New: **Update** and **Update all** ask first when an update gains capabilities. Turn the question off with **Ask before installing an update that gains capabilities**, or the whole feature with **Look at what an update changes before offering it** (it downloads the new main.js and manifest.json from the same GitHub release, once per version; nothing is run).
+- Extension API 1.2: new `getInspection(id, version)`.
+
+## 0.9.0
+
+- New: **release notes for every version you skipped.** If you are several versions behind, **Release notes** now shows the notes of each release between yours and the newest (up to 10, newest first), not only the last one. It uses one GitHub request per plugin, made only when you open the notes.
+
+## 0.8.1
+
+- Phones: the folding headings in the update view (including "More plugins by the author") are now at least 32 px tall, so they are easy to tap.
+
+## 0.8.0
+
+- New: a closed list at the bottom of the update view with the author's other plugins that you have not installed, each with a **View** button that opens its page in Obsidian. It is a fixed list inside the plugin: nothing is loaded from the internet and nothing is installed. Turn it off with **Show more plugins by the author**.
+
 ## 0.7.0
 
 - New: **theme updates.** Community themes installed in the vault are checked the same way Obsidian does and listed in their own section, with update one, **Update all themes** (also a command), ignore this version, snooze and the wait setting. The theme in use is applied again after its update. A new setting, **Check themes too** (on), turns it off; nothing is requested for themes when none is installed.

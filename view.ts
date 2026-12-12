@@ -2,20 +2,26 @@ import { ItemView, MarkdownRenderer, Menu, apiVersion, setIcon } from 'obsidian'
 import type { WorkspaceLeaf } from 'obsidian';
 
 import type { RowAction } from './src/api.ts';
-import { inspectUrl } from './src/inspect.ts';
+import { guideUrl, inspectUrl } from './src/inspect.ts';
 import { formatAge } from './src/health.ts';
 import { SNOOZE_DAYS } from './src/holds.ts';
-import { t } from './src/i18n.ts';
+import { getLocale, t } from './src/i18n.ts';
 import type { HealthFlag } from './src/health.ts';
+import { notInstalled, openHub } from './src/more-hub.ts';
 import { neutralizeNotes } from './src/notes.ts';
+import { detailLines, gainedLines } from './src/inspect-ui.ts';
+import type { InspectionState } from './src/inspect-ui.ts';
 import { healthConcerns } from './src/report.ts';
 import type { PluginReport } from './src/report.ts';
 import type { ReleaseInfo } from './src/sources.ts';
+import type { ReleaseEntry } from './src/rollback.ts';
 import type { ThemeHoldChange, ThemeReport } from './src/themes.ts';
 
 export const VIEW_TYPE = 'update-radar-view';
 
 /** What the view needs from the plugin; keeps this file free of a circular import. */
+const MAX_SHOWN = 10;
+
 export interface Host {
   reports: PluginReport[];
   lastChecked: number;
@@ -31,6 +37,8 @@ export interface Host {
   snooze(id: string, days: number): Promise<void>;
   unsnooze(id: string): Promise<void>;
   release(repo: string, version: string): Promise<ReleaseInfo | null>;
+  /** Releases after `installed` up to `available`, newest first; empty when they cannot be listed. */
+  changesSince(repo: string, installed: string, available: string): Promise<ReleaseEntry[]>;
   /** Opens the list of earlier versions of one plugin. */
   rollback(id: string): void;
   /** Entries other plugins add to a row's menu. */
@@ -45,6 +53,12 @@ export interface Host {
   /** The Pro tip to show after "Update all", if any. */
   pendingTip: 'ur-update-all' | 'ur-rollback' | null;
   drawProTip(parent: HTMLElement, place: 'ur-update-all' | 'ur-rollback'): void;
+  /** Ids of the plugins installed in the vault, enabled or not; empty when Obsidian does not say. */
+  installedIds(): Set<string>;
+  /** Whether to list the author's other plugins at the bottom. */
+  showMore: boolean;
+  /** What the update of a row changes; null when inspection is off or has not started. */
+  inspectionOf(report: PluginReport): InspectionState | null;
 }
 
 const flagText = (flag: HealthFlag): string =>
@@ -191,11 +205,34 @@ export class UpdatesView extends ItemView {
       const days = r.health.daysSinceRelease;
       this.title(row, r, days === null ? r.plugin.version : days < 1 ? t('view.lastReleaseToday') : t('view.lastRelease', { age: formatAge(days) }));
       const flags = row.createDiv({ cls: 'puc-flags' });
-      for (const f of r.health.flags) flags.createSpan({ cls: `puc-flag puc-flag-${f}`, text: flagText(f) });
+      for (const f of r.health.flags) {
+        flags.createSpan({ cls: `puc-flag puc-flag-${f}`, text: flagText(f) });
+        if (f === 'stale') flags.createEl('a', { cls: 'puc-inspect puc-help', text: t('flag.staleHelp'), href: guideUrl(getLocale()) });
+      }
       if (r.health.removedReason) row.createDiv({ cls: 'puc-note', text: t('view.reason', { reason: r.health.removedReason }) });
     }, t('view.healthEmpty'));
 
     this.rollbackSection(root, reports.filter((r) => r.repo));
+    this.moreSection(root);
+  }
+
+  /**
+   * A closed list of the author's other plugins that are not installed. Fixed list, no network;
+   * a button only opens that plugin's page in Obsidian. Turned off with a setting.
+   */
+  private moreSection(root: HTMLElement) {
+    if (!this.host.showMore) return;
+    const have = this.host.installedIds();
+    const items = notInstalled(have);
+    if (!items.length) return;
+    const details = root.createDiv({ cls: 'puc-section' }).createEl('details', { cls: 'puc-more' });
+    details.createEl('summary', { text: t('view.more', { count: items.length }) });
+    for (const p of items) {
+      const line = details.createDiv({ cls: 'puc-row' });
+      line.createDiv({ cls: 'puc-name', text: p.name });
+      line.createDiv({ cls: 'puc-note', text: p.desc });
+      line.createDiv({ cls: 'puc-actions' }).createEl('button', { text: t('view.moreView') }).addEventListener('click', () => openHub(p.id));
+    }
   }
 
   /**
@@ -354,6 +391,31 @@ export class UpdatesView extends ItemView {
     return line;
   }
 
+  /** The "what changes" lines under a row: new capabilities in the warning colour, the rest closed. */
+  private inspectionBlock(row: HTMLElement, r: PluginReport) {
+    const state = this.host.inspectionOf(r);
+    if (!state) return;
+    const box = row.createDiv({ cls: 'puc-inspection' });
+    if (state.kind === 'pending') {
+      box.createDiv({ cls: 'puc-note', text: t('view.inspectPending') });
+      return;
+    }
+    if (state.kind === 'failed') {
+      box.createDiv({ cls: 'puc-note puc-inspect-failed', text: t('view.inspectFailed') });
+      return;
+    }
+    const gained = gainedLines(state.result);
+    if (gained.length) for (const line of gained) box.createDiv({ cls: 'puc-gain', text: line });
+    else box.createDiv({ cls: 'puc-note puc-inspect-none', text: t('view.inspectNone') });
+    const details = detailLines(state.result);
+    if (details.length) {
+      const d = box.createEl('details', { cls: 'puc-inspect-details' });
+      d.createEl('summary', { text: t('view.inspectDetails') });
+      for (const line of details) d.createDiv({ cls: 'puc-note', text: line });
+      d.createDiv({ cls: 'puc-note', text: t('view.inspectHint') });
+    }
+  }
+
   private updateRow(row: HTMLElement, r: PluginReport) {
     const line = this.title(row, r, `${r.plugin.version} → ${r.update?.available ?? ''}`);
     const actions = line.createDiv({ cls: 'puc-actions' });
@@ -376,6 +438,8 @@ export class UpdatesView extends ItemView {
     const skip = actions.createEl('button', { text: t('view.ignore') });
     skip.addEventListener('click', () => void this.host.ignore(r.plugin.id, r.update?.available ?? ''));
 
+    this.inspectionBlock(row, r);
+
     const notes = row.createEl('details', { cls: 'puc-notes' });
     const summary = notes.createEl('summary');
     setIcon(summary.createSpan({ cls: 'puc-chev' }), 'file-text');
@@ -385,7 +449,23 @@ export class UpdatesView extends ItemView {
       if (!notes.open || loaded || !r.update) return;
       loaded = true;
       const body = notes.createDiv({ cls: 'puc-notes-body', text: t('view.loading') });
-      void this.host.release(r.repo, r.update.available).then(async (info) => {
+      const available = r.update.available;
+      void this.host.changesSince(r.repo, r.plugin.version, available).then(async (list) => {
+        // Several versions to catch up on: show each one's notes, newest first.
+        if (list.length > 1) {
+          body.empty();
+          for (const rel of list.slice(0, MAX_SHOWN)) {
+            const section = body.createDiv({ cls: 'puc-version' });
+            section.createEl('h4', { text: rel.published ? `${rel.version} · ${new Date(rel.published).toLocaleDateString()}` : rel.version });
+            if (rel.body) await MarkdownRenderer.render(this.app, neutralizeNotes(rel.body), section.createDiv(), '', this);
+            else section.createDiv({ cls: 'puc-note', text: t('view.authorNoNotes') });
+          }
+          if (list.length > MAX_SHOWN) body.createDiv({ cls: 'puc-note', text: t('view.moreVersions', { count: list.length - MAX_SHOWN }) });
+          const all = body.createEl('a', { text: t('view.openOnGitHub'), href: list[0].url });
+          all.setAttr('target', '_blank');
+          return;
+        }
+        const info = await this.host.release(r.repo, available);
         body.empty();
         if (!info) {
           body.setText(t('view.noReleaseNotes'));
