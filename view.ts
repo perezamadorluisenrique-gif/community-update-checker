@@ -50,6 +50,9 @@ export interface Host {
   updateTheme(report: ThemeReport): Promise<boolean>;
   updateAllThemes(): Promise<void>;
   setThemeHold(name: string, change: ThemeHoldChange): Promise<void>;
+  /** The Pro tip to show after "Update all", if any. */
+  pendingTip: 'ur-update-all' | 'ur-rollback' | null;
+  drawProTip(parent: HTMLElement, place: 'ur-update-all' | 'ur-rollback'): void;
   /** Ids of the plugins installed in the vault, enabled or not; empty when Obsidian does not say. */
   installedIds(): Set<string>;
   /** Whether to list the author's other plugins at the bottom. */
@@ -117,6 +120,8 @@ export class UpdatesView extends ItemView {
       cls: 'puc-meta',
       text: this.host.lastChecked ? t('view.lastChecked', { when: new Date(this.host.lastChecked).toLocaleString() }) : t('view.notCheckedYet'),
     });
+
+    if (this.host.pendingTip) this.host.drawProTip(root, this.host.pendingTip);
 
     const waiting = reports.filter((r) => r.update?.state === 'waiting');
     if (waiting.length) root.createDiv({ cls: 'puc-meta', text: t('view.moreWaiting', { count: waiting.length }) });

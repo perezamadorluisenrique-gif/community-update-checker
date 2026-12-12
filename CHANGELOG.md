@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.12.0
+
+- Optional, static Pro tip where Update Radar Pro would help. Turn it off with Show Pro tips.
+
 ## 0.11.1
 
 - Links a short guide, "How to tell if an Obsidian plugin is abandoned", from the flag that marks a plugin with no release in two years.

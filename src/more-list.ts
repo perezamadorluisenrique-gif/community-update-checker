@@ -6,3 +6,6 @@ export const PICKS: readonly MorePick[] = [
 	{ id: "canvas-finder", name: "Canvas Finder", desc: "Fuzzy-search cards and files on a canvas." },
 	{ id: "section-numbering", name: "Section Numbering", desc: "Number headings as an outline, links stay intact." },
 ];
+
+/** The "Pro and templates" row of the settings block, or null for none. */
+export const PRO_PAGE: string | null = 'https://perezamadorluisenrique-gif.github.io/pro/?ref=more-update-radar';
