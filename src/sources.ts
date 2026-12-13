@@ -39,6 +39,29 @@ export function parseDirectory(json: unknown): Map<string, DirectoryEntry> {
   return out;
 }
 
+/** Every entry of `community-plugins.json` with its text, for finding look-alikes. */
+export function parseCandidates(json: unknown): { id: string; name: string; description: string }[] {
+  const out: { id: string; name: string; description: string }[] = [];
+  if (!Array.isArray(json)) return out;
+  for (const item of json as unknown[]) {
+    if (isObject(item) && str(item.id)) out.push({ id: str(item.id), name: str(item.name) || str(item.id), description: str(item.description) });
+  }
+  return out;
+}
+
+/** `community-plugin-stats.json`: id -> downloads and the ms timestamp of the last release. */
+export function parseStats(json: unknown): Map<string, { downloads: number; updated: number }> {
+  const out = new Map<string, { downloads: number; updated: number }>();
+  if (!isObject(json)) return out;
+  for (const [id, entry] of Object.entries(json)) {
+    if (!isObject(entry)) continue;
+    const downloads = typeof entry.downloads === 'number' && Number.isFinite(entry.downloads) ? entry.downloads : 0;
+    const updated = typeof entry.updated === 'number' && Number.isFinite(entry.updated) ? entry.updated : 0;
+    out.set(id, { downloads, updated });
+  }
+  return out;
+}
+
 /** `community-plugins-removed.json`: a list of { id, reason, ... }. Maps id to the reason ('' if none). */
 export function parseRemoved(json: unknown): Map<string, string> {
   const out = new Map<string, string>();

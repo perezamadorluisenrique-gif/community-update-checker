@@ -5,6 +5,7 @@ import type { Health } from './health.ts';
 import { NO_HOLDS } from './holds.ts';
 import type { Holds } from './holds.ts';
 import type { Hold, HoldQuery } from './api.ts';
+import type { Alternative } from './alternatives.ts';
 import type { DirectoryEntry, RemoteManifest } from './sources.ts';
 
 export interface PluginReport {
@@ -16,6 +17,8 @@ export interface PluginReport {
   health: Health;
   /** True when the manifest request failed, so "no update" would be a guess. */
   failed: boolean;
+  /** Active plugins that do the same job, for a stale or removed plugin; empty otherwise. */
+  alternatives: Alternative[];
 }
 
 export interface ReportInputs {
@@ -25,6 +28,8 @@ export interface ReportInputs {
   updated: ReadonlyMap<string, number>;
   /** Latest manifest per id; null means the request failed or returned nothing usable. */
   remotes: ReadonlyMap<string, RemoteManifest | null>;
+  /** Alternatives worked out when the directory was read, by plugin id. */
+  alternatives?: ReadonlyMap<string, readonly Alternative[]>;
   appVersion: string;
   holds: Holds;
   now: number;
@@ -40,6 +45,7 @@ export function buildReports(src: ReportInputs): PluginReport[] {
       repo: entry?.repo ?? '',
       update: remote ? { ...classifyUpdate(plugin, remote, src.appVersion, src.holds, src.now), remote } : null,
       health: classifyHealth(plugin.id, { listed, removed: src.removed, updated: src.updated }, src.now),
+      alternatives: [...(src.alternatives?.get(plugin.id) ?? [])],
       failed: !!entry && src.remotes.has(plugin.id) && remote === null,
     };
   });

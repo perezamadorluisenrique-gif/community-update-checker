@@ -4,6 +4,12 @@ Checks your installed community plugins and themes for updates in the background
 
 ![The Plugin updates view listing four plugins with installed and available versions, release notes opened for one of them, and a plugin health section with a "No release in 2+ years" flag](https://raw.githubusercontent.com/perezamadorluisenrique-gif/community-update-checker/main/docs/update-view.png)
 
+For a plugin with no release in two years, or one the directory removed, the health section also lists up to three **active alternatives**: plugins of the directory that do a similar job and were released in the last year, any author. It is worked out on your computer from the directory files Update Radar already reads, with no extra request, and is a hint to look at, not a verdict.
+
+![Plugin health rows with active alternatives under each plugin with no release in two years](https://raw.githubusercontent.com/perezamadorluisenrique-gif/community-update-checker/main/docs/active-alternatives.png)
+
+To see which plugins slow down Obsidian's start, use Obsidian's own measurement (1.15 and later): Settings > About > "Notify if startup takes longer than expected" > Check now.
+
 Formerly "Plugin Update Checker" and, briefly, "Community Update Checker"; renamed because the directory does not allow the word "plugin" in a name and the second name was already taken by an earlier submission.
 
 Obsidian only looks for plugin updates when you open **Settings → Community plugins → Check for updates**. This plugin does it for you, every few hours, and puts the answer in the status bar.

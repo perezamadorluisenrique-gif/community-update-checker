@@ -72,6 +72,7 @@ const es: Messages = {
   'view.lastRelease': 'última versión hace {age}',
   'view.lastReleaseToday': 'última versión hoy',
   'view.reason': 'Motivo: {reason}',
+  'view.alternatives': 'Alternativas activas:',
   'flag.removed': 'Retirado del directorio',
   'flag.stale': 'Sin versiones en más de 2 años',
   'flag.staleHelp': 'Cómo saberlo',

@@ -70,6 +70,7 @@ const zh: Messages = {
   'view.lastRelease': '上次发行于 {age}前',
   'view.lastReleaseToday': '上次发行于今天',
   'view.reason': '原因：{reason}',
+  'view.alternatives': '仍在维护的替代插件：',
   'flag.removed': '已从目录中移除',
   'flag.stale': '超过 2 年没有发行',
   'flag.staleHelp': '如何判断',

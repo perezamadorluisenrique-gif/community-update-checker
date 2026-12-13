@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.13.0
+
+- New: **active alternatives.** For a plugin with no release in two years, or one the directory removed, the health section lists up to three plugins of the directory that do a similar job and were released in the last year, from any author. It is worked out on your computer from the directory files Update Radar already reads, with no extra request, and is a hint, not a verdict. Translated into all nine languages.
+
 ## 0.12.0
 
 - Optional, static Pro tip where Update Radar Pro would help. Turn it off with Show Pro tips.

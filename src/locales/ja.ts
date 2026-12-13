@@ -70,6 +70,7 @@ const ja: Messages = {
   'view.lastRelease': '最後のリリースは {age}前',
   'view.lastReleaseToday': '最後のリリースは今日',
   'view.reason': '理由: {reason}',
+  'view.alternatives': '現役の代替プラグイン:',
   'flag.removed': 'ディレクトリから削除済み',
   'flag.stale': '2 年以上リリースなし',
   'flag.staleHelp': '見分け方',

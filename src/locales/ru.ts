@@ -72,6 +72,7 @@ const ru: Messages = {
   'view.lastRelease': 'последний релиз: {age} назад',
   'view.lastReleaseToday': 'последний релиз: сегодня',
   'view.reason': 'Причина: {reason}',
+  'view.alternatives': 'Активные альтернативы:',
   'flag.removed': 'Удалён из каталога',
   'flag.stale': 'Нет релизов более 2 лет',
   'flag.staleHelp': 'Как понять',

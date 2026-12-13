@@ -70,6 +70,7 @@ const ko: Messages = {
   'view.lastRelease': '마지막 릴리스: {age} 전',
   'view.lastReleaseToday': '마지막 릴리스: 오늘',
   'view.reason': '이유: {reason}',
+  'view.alternatives': '활발한 대안:',
   'flag.removed': '디렉터리에서 제거됨',
   'flag.stale': '2년 이상 릴리스 없음',
   'flag.staleHelp': '확인 방법',

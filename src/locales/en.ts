@@ -75,6 +75,7 @@ const en = {
   'view.lastRelease': 'last release {age} ago',
   'view.lastReleaseToday': 'Last release today',
   'view.reason': 'Reason: {reason}',
+  'view.alternatives': 'Active alternatives:',
   'flag.removed': 'Removed from the directory',
   'flag.stale': 'No release in 2+ years',
   'flag.staleHelp': 'How to tell',

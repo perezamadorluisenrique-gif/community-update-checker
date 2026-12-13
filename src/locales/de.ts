@@ -72,6 +72,7 @@ const de: Messages = {
   'view.lastRelease': 'letztes Release vor {age}',
   'view.lastReleaseToday': 'letztes Release heute',
   'view.reason': 'Grund: {reason}',
+  'view.alternatives': 'Aktive Alternativen:',
   'flag.removed': 'Aus dem Verzeichnis entfernt',
   'flag.stale': 'Seit über 2 Jahren kein Release',
   'flag.staleHelp': 'So erkennst du es',
