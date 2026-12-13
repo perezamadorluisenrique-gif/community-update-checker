@@ -80,6 +80,7 @@ const ko: Messages = {
   'view.earlierButton': '이전 버전…',
   'view.earlierMenu': '이전 버전 설치…',
   'view.goBackMenu': '{version}(으)로 되돌리기(업데이트 취소)',
+  'view.undoSection': '최근 업데이트됨 ({count})',
   'notice.goBack': '{version}(으)로 되돌리기',
   'view.earlierLabel': '이전 버전 설치',
   'view.update': '업데이트',

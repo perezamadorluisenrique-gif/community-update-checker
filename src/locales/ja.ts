@@ -80,6 +80,7 @@ const ja: Messages = {
   'view.earlierButton': '以前のバージョン…',
   'view.earlierMenu': '以前のバージョンをインストール…',
   'view.goBackMenu': '{version} に戻す（更新を取り消す）',
+  'view.undoSection': '最近更新したもの（{count}）',
   'notice.goBack': '{version} に戻す',
   'view.earlierLabel': '以前のバージョンをインストール',
   'view.update': 'アップデート',

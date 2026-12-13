@@ -82,6 +82,7 @@ const ru: Messages = {
   'view.earlierButton': 'Предыдущие версии…',
   'view.earlierMenu': 'Установить предыдущую версию…',
   'view.goBackMenu': 'Вернуть {version} (отменить обновление)',
+  'view.undoSection': 'Недавно обновлённые ({count})',
   'notice.goBack': 'Вернуть {version}',
   'view.earlierLabel': 'Установить предыдущую версию',
   'view.update': 'Обновить',

@@ -6,7 +6,7 @@ renames the `Unreleased` heading below to that version.
 
 ## 0.15.0
 
-- New: **Undo an update in one click.** After updating a plugin, the notice has a **Go back to** button that puts back the version you had; the plugin's right-click menu in the list offers the same for 30 days while that update is installed. It downloads that version from the plugin's GitHub release, like **Install an earlier version**. Translated into all nine languages.
+- New: **Undo an update in one click.** After updating a plugin, the notice has a **Go back to** button that puts back the version you had; for 30 days, while that update is installed, the list shows it under **Updated recently** with the same button. It downloads that version from the plugin's GitHub release, like **Install an earlier version**. Translated into all nine languages.
 
 ## 0.14.1
 

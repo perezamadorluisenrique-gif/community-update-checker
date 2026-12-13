@@ -80,6 +80,7 @@ const zh: Messages = {
   'view.earlierButton': '早期版本…',
   'view.earlierMenu': '安装早期版本…',
   'view.goBackMenu': '回到 {version}（撤销更新）',
+  'view.undoSection': '最近更新（{count}）',
   'notice.goBack': '回到 {version}',
   'view.earlierLabel': '安装早期版本',
   'view.update': '更新',

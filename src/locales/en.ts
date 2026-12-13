@@ -85,6 +85,7 @@ const en = {
   'view.earlierButton': 'Earlier versions…',
   'view.earlierMenu': 'Install an earlier version…',
   'view.goBackMenu': 'Go back to {version} (undo the update)',
+  'view.undoSection': 'Updated recently ({count})',
   'notice.goBack': 'Go back to {version}',
   'view.earlierLabel': 'Install an earlier version',
   'view.update': 'Update',

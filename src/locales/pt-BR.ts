@@ -82,6 +82,7 @@ const ptBR: Messages = {
   'view.earlierButton': 'Versões anteriores…',
   'view.earlierMenu': 'Instalar uma versão anterior…',
   'view.goBackMenu': 'Voltar para {version} (desfazer a atualização)',
+  'view.undoSection': 'Atualizados recentemente ({count})',
   'notice.goBack': 'Voltar para {version}',
   'view.earlierLabel': 'Instalar uma versão anterior',
   'view.update': 'Atualizar',

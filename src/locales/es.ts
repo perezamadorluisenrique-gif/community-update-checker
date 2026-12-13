@@ -82,6 +82,7 @@ const es: Messages = {
   'view.earlierButton': 'Versiones anteriores…',
   'view.earlierMenu': 'Instalar una versión anterior…',
   'view.goBackMenu': 'Volver a {version} (deshacer la actualización)',
+  'view.undoSection': 'Actualizados hace poco ({count})',
   'notice.goBack': 'Volver a {version}',
   'view.earlierLabel': 'Instalar una versión anterior',
   'view.update': 'Actualizar',

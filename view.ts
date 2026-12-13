@@ -218,6 +218,7 @@ export class UpdatesView extends ItemView {
       this.alternatives(row, r);
     }, t('view.healthEmpty'));
 
+    this.undoSection(root, reports.filter((r) => r.repo));
     this.rollbackSection(root, reports.filter((r) => r.repo));
     this.moreSection(root);
   }
@@ -329,6 +330,26 @@ export class UpdatesView extends ItemView {
     } else if (u?.state === 'snoozed') {
       button(t('view.unsnooze'), () => void this.host.setThemeHold(name, { kind: 'unsnooze' }));
       note(`${t('view.snoozed')} ${t('view.snoozedUntil', { date: new Date(u.until).toLocaleDateString() })}`);
+    }
+  }
+
+  /** Plugins updated in the last 30 days whose update is still installed, each with a one-click way back. */
+  private undoSection(root: HTMLElement, items: PluginReport[]) {
+    const undo = items.map((r) => ({ r, back: this.host.undoTarget(r.plugin.id, r.plugin.version) })).filter((x) => x.back);
+    if (!undo.length) return;
+    const sec = root.createDiv({ cls: 'puc-section puc-undo' });
+    sec.createEl('h5', { text: t('view.undoSection', { count: undo.length }) });
+    for (const { r, back } of undo) {
+      const row = sec.createDiv({ cls: 'puc-row' });
+      const line = this.title(row, r, r.plugin.version);
+      const b = line.createDiv({ cls: 'puc-actions' }).createEl('button', { text: t('notice.goBack', { version: back ?? '' }) });
+      b.addEventListener('click', () => {
+        b.disabled = true;
+        void this.host.goBack(r.plugin.id).then((ok) => {
+          if (!ok) b.disabled = false;
+        });
+      });
+      this.rowMenu(row, r);
     }
   }
 
