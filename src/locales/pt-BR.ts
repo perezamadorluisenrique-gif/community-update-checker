@@ -240,6 +240,8 @@ const ptBR: Messages = {
   'digest.heading': "Update Radar: mudanças em plugins, últimos 7 dias",
   'digest.summary': "Plugins que mudaram nos últimos 7 dias: {count}",
   'digest.added': "novo",
+  'digest.summaryReleased': "Plugins com versão nova nos últimos 7 dias: {count}",
+  'digest.releasedOn': "lançado em {date}",
   'notice.noWeeklyChanges': "Nenhum plugin mudou nos últimos 7 dias.",
 };
 

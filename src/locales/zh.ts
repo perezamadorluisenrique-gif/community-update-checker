@@ -236,6 +236,8 @@ const zh: Messages = {
   'digest.heading': "Update Radar：最近 7 天的插件变化",
   'digest.summary': "最近 7 天有变化的插件：{count}",
   'digest.added': "新",
+  'digest.summaryReleased': "过去 7 天内发布了新版本的插件：{count} 个",
+  'digest.releasedOn': "{date} 发布",
   'notice.noWeeklyChanges': "最近 7 天没有插件发生变化。",
 };
 

@@ -237,6 +237,8 @@ const ko: Messages = {
   'digest.heading': "Update Radar: 최근 7일 플러그인 변경",
   'digest.summary': "최근 7일 동안 변경된 플러그인: {count}",
   'digest.added': "신규",
+  'digest.summaryReleased': "지난 7일 동안 새 버전이 나온 플러그인: {count}개",
+  'digest.releasedOn': "{date} 출시",
   'notice.noWeeklyChanges': "최근 7일 동안 변경된 플러그인이 없습니다.",
 };
 

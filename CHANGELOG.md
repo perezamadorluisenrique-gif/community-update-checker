@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.14.1
+
+- Weekly summary: when Update Radar has not seen any plugin change version in your vault yet (a new install, or a quiet week), it now lists the installed plugins whose latest release the directory dates in the last 7 days, so the summary is useful from the first week. Translated into all nine languages.
+
 ## 0.14.0
 
 - New: **weekly summary of plugin changes.** Update Radar now remembers when an installed plugin changes version. The command **Insert this week's plugin summary** puts a short list ("Plugins that changed in the last 7 days: 4", then each plugin with its old and new version) at your cursor. Turn on **Weekly summary in the daily note** and, once a week, the same list is added to the end of today's daily note. It is off by default, it only edits a daily note that already exists (it never creates one) and it writes nothing in a week with no changes. Everything stays on your computer. Translated into all nine languages.

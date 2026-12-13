@@ -243,6 +243,8 @@ const en = {
   'digest.heading': "Update Radar: plugin changes, last 7 days",
   'digest.summary': "Plugins that changed in the last 7 days: {count}",
   'digest.added': "new",
+  'digest.summaryReleased': "Plugins with a new release in the last 7 days: {count}",
+  'digest.releasedOn': "released {date}",
   'notice.noWeeklyChanges': "No plugin changed in the last 7 days.",
 } as const;
 
