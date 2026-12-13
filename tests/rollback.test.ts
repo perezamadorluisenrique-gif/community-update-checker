@@ -209,3 +209,41 @@ test('releasesSince lists the releases between installed and available, newest f
   assert.deepEqual(releasesSince(json, '1.4.0', '1.4.0'), []);
   assert.deepEqual(releasesSince('nope', '1.0.0', '1.3.0'), []);
 });
+
+import { UNDO_DAYS, parseUndo, recordUndo, undoVersion } from '../src/rollback.ts';
+
+const DAY = 24 * 60 * 60 * 1000;
+const NOW = Date.UTC(2026, 11, 13);
+
+test('recordUndo remembers a real update and forgets anything else', () => {
+  const m = recordUndo({}, 'a', '1.0.0', '1.1.0', NOW);
+  assert.deepEqual(m, { a: { from: '1.0.0', to: '1.1.0', at: NOW } });
+  assert.deepEqual(recordUndo(m, 'a', '1.1.0', '1.0.0', NOW), {}, 'a downgrade forgets the plugin');
+  assert.deepEqual(recordUndo(m, 'a', '', '1.2.0', NOW), {}, 'an unknown "from" cannot be undone');
+  assert.deepEqual(recordUndo(m, 'b', '2.0.0', '2.0.1', NOW).a, m.a, 'other plugins are kept');
+});
+
+test('undoVersion offers the old version only while the update is installed and recent', () => {
+  const m = recordUndo({}, 'a', '1.0.0', '1.1.0', NOW);
+  assert.equal(undoVersion(m, 'a', '1.1.0', NOW), '1.0.0');
+  assert.equal(undoVersion(m, 'a', 'v1.1.0', NOW), '1.0.0', 'compared as versions');
+  assert.equal(undoVersion(m, 'a', '1.2.0', NOW), null, 'updated again since');
+  assert.equal(undoVersion(m, 'a', '1.0.0', NOW), null, 'already gone back');
+  assert.equal(undoVersion(m, 'b', '1.1.0', NOW), null);
+  assert.equal(undoVersion(m, 'a', '1.1.0', NOW + (UNDO_DAYS + 1) * DAY), null, 'too old');
+  assert.equal(undoVersion(m, 'toString', '1.1.0', NOW), null, 'no prototype keys');
+});
+
+test('parseUndo keeps only well-formed, recent updates', () => {
+  const stored = {
+    ok: { from: '1.0.0', to: '1.1.0', at: NOW - DAY },
+    old: { from: '1.0.0', to: '1.1.0', at: NOW - (UNDO_DAYS + 1) * DAY },
+    down: { from: '2.0.0', to: '1.0.0', at: NOW },
+    future: { from: '1.0.0', to: '1.1.0', at: NOW + DAY },
+    junk: 'x',
+    noAt: { from: '1.0.0', to: '1.1.0' },
+  };
+  assert.deepEqual(Object.keys(parseUndo(stored, NOW)), ['ok']);
+  assert.deepEqual(parseUndo(null, NOW), {});
+  assert.deepEqual(parseUndo([1, 2], NOW), {});
+});

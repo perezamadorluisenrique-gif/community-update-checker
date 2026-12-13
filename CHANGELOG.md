@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.15.0
+
+- New: **Undo an update in one click.** After updating a plugin, the notice has a **Go back to** button that puts back the version you had; for 30 days, while that update is installed, the list shows it under **Updated recently** with the same button. It downloads that version from the plugin's GitHub release, like **Install an earlier version**. Translated into all nine languages.
+
 ## 0.14.1
 
 - Weekly summary: when Update Radar has not seen any plugin change version in your vault yet (a new install, or a quiet week), it now lists the installed plugins whose latest release the directory dates in the last 7 days, so the summary is useful from the first week. Translated into all nine languages.

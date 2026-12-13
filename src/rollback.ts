@@ -259,3 +259,54 @@ export async function applyFiles(adapter: FileAdapter, dir: string, files: NewFi
     throw new Error(failures.length ? `${reason} (and could not restore ${failures.join(', ')})` : reason);
   }
 }
+
+// One-click undo of an update: Update Radar remembers, per plugin, the version
+// it updated from. While that update is still the installed version, the
+// notice after the update and the row menu offer "Go back to <from>", which
+// installs that release from GitHub like "Install an earlier version" does.
+
+/** Days an undo stays offered after the update. */
+export const UNDO_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface UndoEntry {
+  /** The version installed before the update. */
+  from: string;
+  /** The version the update installed. */
+  to: string;
+  /** When the update was installed (ms). */
+  at: number;
+}
+
+/** Plugin id -> its last update that can still be undone. */
+export type UndoMap = Record<string, UndoEntry>;
+
+/** Stored data -> undo map. Malformed entries, downgrades and entries older than `UNDO_DAYS` are dropped; nothing throws. */
+export function parseUndo(json: unknown, now: number): UndoMap {
+  const out: UndoMap = {};
+  if (!isObject(json)) return out;
+  for (const [id, v] of Object.entries(json)) {
+    if (!isObject(v)) continue;
+    const from = str(v.from);
+    const to = str(v.to);
+    const at = typeof v.at === 'number' && Number.isFinite(v.at) ? v.at : NaN;
+    if (!from || !to || !isNewer(to, from) || !(at <= now) || now - at > UNDO_DAYS * DAY_MS) continue;
+    out[id] = { from, to, at };
+  }
+  return out;
+}
+
+/** The map after `id` was updated from `from` to `to`. Only a real update (to newer than from) is remembered; anything else forgets the plugin. */
+export function recordUndo(map: UndoMap, id: string, from: string, to: string, now: number): UndoMap {
+  const next: UndoMap = { ...map };
+  delete next[id];
+  if (from && to && isNewer(to, from)) next[id] = { from, to, at: now };
+  return next;
+}
+
+/** The version to go back to, or null when the installed version is no longer the one the update put there (or the undo is too old). */
+export function undoVersion(map: UndoMap, id: string, installed: string, now: number): string | null {
+  const e = Object.prototype.hasOwnProperty.call(map, id) ? map[id] : undefined;
+  if (!e || now - e.at > UNDO_DAYS * DAY_MS) return null;
+  return isInstalledVersion(e.to, installed) ? e.from : null;
+}

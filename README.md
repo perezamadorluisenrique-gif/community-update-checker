@@ -1,6 +1,6 @@
 # Update Radar
 
-Checks your installed community plugins and themes for updates in the background, shows what changed, and tells you which plugins look abandoned. A successor to Plugin Update Tracker, which has not had a release in over a year.
+Checks your installed community plugins and themes for updates in the background, shows what changed, lets you undo an update in one click, and tells you which plugins look abandoned. A successor to Plugin Update Tracker, which has not had a release in over a year.
 
 ![The Plugin updates view listing four plugins with installed and available versions, release notes opened for one of them, and a plugin health section with a "No release in 2+ years" flag](https://raw.githubusercontent.com/perezamadorluisenrique-gif/community-update-checker/main/docs/update-view.png)
 
@@ -25,6 +25,7 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 - **Ignore this version.** Skips exactly that version; the next release shows up again. **Stop ignoring** brings it back.
 - **Snooze a plugin.** Hide every update of one plugin for 1, 7, 30 or 90 days, from its row, its right-click menu or the **Snooze updates of a plugin** command. It comes back on its own, or use **Unsnooze**. Health warnings still show.
 - **Wait before offering an update.** Optional: list a new release under **Waiting** until Update Radar has seen it for 1, 3, 7, 14 or 30 days. **Update now** skips the wait; a newer release restarts it.
+- **Undo an update in one click.** After you update a plugin, the notice that says it was updated has a **Go back to 1.2.3** button that puts back the version you had. For 30 days, while that update is still installed, the list shows the plugin under **Updated recently** with the same button (and in its right-click menu). It downloads that version from the plugin's GitHub release, exactly as **Install an earlier version** below does, and then stops offering the version you left. After **Update all** the notices carry no button, so the screen does not fill up; use **Updated recently** instead.
 - **Go back to an earlier version.** An update broke something? Right-click a plugin in the list, use the history button on an update row, open **Install an earlier version** at the bottom of the list, or run the command of the same name. You see the plugin's releases (up to 30) with version, date and the start of the notes; the installed one is marked, and a version that needs a newer Obsidian than yours is greyed out. Update Radar then stops offering the version you went back from.
 - **Held by rules.** If another plugin holds an update back (see **Extension API**), it is listed under **Held by rules** with who holds it and why. **Update now** installs it anyway.
 - **Compatibility.** An update that needs a newer Obsidian than yours is listed apart, with the version it needs, and is never offered.

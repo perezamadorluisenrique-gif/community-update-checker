@@ -42,6 +42,10 @@ export interface Host {
   changesSince(repo: string, installed: string, available: string): Promise<ReleaseEntry[]>;
   /** Opens the list of earlier versions of one plugin. */
   rollback(id: string): void;
+  /** The version the last update of a plugin can be undone to, or null. */
+  undoTarget(id: string, installed: string): string | null;
+  /** Undoes the last update of a plugin. */
+  goBack(id: string): Promise<boolean>;
   /** Entries other plugins add to a row's menu. */
   extraActions(report: PluginReport): RowAction[];
   /** Installed community themes from the last check; empty when themes are not checked. */
@@ -214,6 +218,7 @@ export class UpdatesView extends ItemView {
       this.alternatives(row, r);
     }, t('view.healthEmpty'));
 
+    this.undoSection(root, reports.filter((r) => r.repo));
     this.rollbackSection(root, reports.filter((r) => r.repo));
     this.moreSection(root);
   }
@@ -328,6 +333,26 @@ export class UpdatesView extends ItemView {
     }
   }
 
+  /** Plugins updated in the last 30 days whose update is still installed, each with a one-click way back. */
+  private undoSection(root: HTMLElement, items: PluginReport[]) {
+    const undo = items.map((r) => ({ r, back: this.host.undoTarget(r.plugin.id, r.plugin.version) })).filter((x) => x.back);
+    if (!undo.length) return;
+    const sec = root.createDiv({ cls: 'puc-section puc-undo' });
+    sec.createEl('h5', { text: t('view.undoSection', { count: undo.length }) });
+    for (const { r, back } of undo) {
+      const row = sec.createDiv({ cls: 'puc-row' });
+      const line = this.title(row, r, r.plugin.version);
+      const b = line.createDiv({ cls: 'puc-actions' }).createEl('button', { text: t('notice.goBack', { version: back ?? '' }) });
+      b.addEventListener('click', () => {
+        b.disabled = true;
+        void this.host.goBack(r.plugin.id).then((ok) => {
+          if (!ok) b.disabled = false;
+        });
+      });
+      this.rowMenu(row, r);
+    }
+  }
+
   /** Every plugin that came from the directory, each with a way to go back to an earlier version. */
   private rollbackSection(root: HTMLElement, items: PluginReport[]) {
     if (!items.length) return;
@@ -365,6 +390,8 @@ export class UpdatesView extends ItemView {
       if (!r.repo && !snoozable(r) && !extra.length) return;
       evt.preventDefault();
       const menu = new Menu();
+      const back = r.repo ? this.host.undoTarget(r.plugin.id, r.plugin.version) : null;
+      if (back) menu.addItem((item) => item.setTitle(t('view.goBackMenu', { version: back })).setIcon('undo-2').onClick(() => void this.host.goBack(r.plugin.id)));
       if (r.repo) menu.addItem((item) => item.setTitle(t('view.earlierMenu')).setIcon('history').onClick(() => this.host.rollback(r.plugin.id)));
       if (snoozable(r)) this.addSnoozeItems(menu, r);
       if (extra.length) menu.addSeparator();
