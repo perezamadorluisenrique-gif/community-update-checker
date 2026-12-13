@@ -8,6 +8,7 @@ import { SNOOZE_DAYS } from './src/holds.ts';
 import { getLocale, t } from './src/i18n.ts';
 import type { HealthFlag } from './src/health.ts';
 import { notInstalled, openHub } from './src/more-hub.ts';
+import { moreUrl } from './src/more-link.ts';
 import { neutralizeNotes } from './src/notes.ts';
 import { detailLines, gainedLines } from './src/inspect-ui.ts';
 import type { InspectionState } from './src/inspect-ui.ts';
@@ -210,6 +211,7 @@ export class UpdatesView extends ItemView {
         if (f === 'stale') flags.createEl('a', { cls: 'puc-inspect puc-help', text: t('flag.staleHelp'), href: guideUrl(getLocale()) });
       }
       if (r.health.removedReason) row.createDiv({ cls: 'puc-note', text: t('view.reason', { reason: r.health.removedReason }) });
+      this.alternatives(row, r);
     }, t('view.healthEmpty'));
 
     this.rollbackSection(root, reports.filter((r) => r.repo));
@@ -220,6 +222,19 @@ export class UpdatesView extends ItemView {
    * A closed list of the author's other plugins that are not installed. Fixed list, no network;
    * a button only opens that plugin's page in Obsidian. Turned off with a setting.
    */
+  /** "Active alternatives:" links for a stale or removed plugin; nothing when there is none left to suggest. */
+  private alternatives(row: HTMLElement, r: PluginReport): void {
+    const installed = this.host.installedIds();
+    const alts = r.alternatives.filter((a) => !installed.has(a.id));
+    if (alts.length === 0) return;
+    const line = row.createDiv({ cls: 'puc-note puc-alternatives' });
+    line.createSpan({ text: `${t('view.alternatives')} ` });
+    alts.forEach((a, i) => {
+      if (i > 0) line.appendText(', ');
+      line.createEl('a', { text: a.name, href: moreUrl(a.id) });
+    });
+  }
+
   private moreSection(root: HTMLElement) {
     if (!this.host.showMore) return;
     const have = this.host.installedIds();

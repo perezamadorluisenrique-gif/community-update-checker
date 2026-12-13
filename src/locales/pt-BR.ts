@@ -72,6 +72,7 @@ const ptBR: Messages = {
   'view.lastRelease': 'última versão há {age}',
   'view.lastReleaseToday': 'última versão hoje',
   'view.reason': 'Motivo: {reason}',
+  'view.alternatives': 'Alternativas ativas:',
   'flag.removed': 'Removido do diretório',
   'flag.stale': 'Sem versão há mais de 2 anos',
   'flag.staleHelp': 'Como saber',

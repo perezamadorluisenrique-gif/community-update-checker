@@ -21,7 +21,10 @@ import { applyExtHolds, buildReports, newerVersions, pendingUpdates } from './sr
 import { DAY_MS, MAX_SNOOZE_DAYS, WAIT_DAYS, nextSeen, parseMinAgeDays, parseSeen, parseSnoozed, pruneSnoozed } from './src/holds.ts';
 import type { Holds, SeenEntry } from './src/holds.ts';
 import type { PluginReport, ReportInputs } from './src/report.ts';
-import { parseDirectory, parseManifest, parseRelease, parseRemoved, parseUpdated } from './src/sources.ts';
+import { buildIndex, findAlternatives } from './src/alternatives.ts';
+import type { Alternative } from './src/alternatives.ts';
+import { STALE_DAYS } from './src/health.ts';
+import { parseCandidates, parseDirectory, parseManifest, parseRelease, parseRemoved, parseStats, parseUpdated } from './src/sources.ts';
 import type { ReleaseInfo, RemoteManifest } from './src/sources.ts';
 import { t } from './src/i18n.ts';
 import { isNewer } from './src/version.ts';
@@ -82,6 +85,8 @@ interface DirectoryCache {
   repos: Record<string, string>;
   removed: Record<string, string>;
   updated: Record<string, number>;
+  /** Active alternatives for the stale or removed plugins among them, by plugin id. Missing in a cache from before 0.13. */
+  alts?: Record<string, Alternative[]>;
 }
 
 interface Stored extends Settings {
@@ -427,19 +432,25 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     return res.text;
   }
 
-  private async loadDirectory(installedIds: string[]): Promise<DirectoryCache> {
+  private async loadDirectory(installedIds: string[], descriptions: ReadonlyMap<string, string> = new Map()): Promise<DirectoryCache> {
     const c = this.cache;
-    const fresh = c && Date.now() - c.fetchedAt < DIRECTORY_MAX_AGE_MS && installedIds.every((id) => id in c.repos);
+    const fresh = c && c.alts && Date.now() - c.fetchedAt < DIRECTORY_MAX_AGE_MS && installedIds.every((id) => id in c.repos);
     if (c && fresh) return c;
-    const [dir, removed, stats] = await Promise.all([
+    const [dir, removed, statsJson] = await Promise.all([
       this.fetchJson(`${RAW}community-plugins.json`),
       this.fetchJson(`${RAW}community-plugins-removed.json`),
       this.fetchJson(`${RAW}community-plugin-stats.json`),
     ]);
     const directory = parseDirectory(dir);
     const removedMap = parseRemoved(removed);
-    const updatedMap = parseUpdated(stats);
-    const next: DirectoryCache = { fetchedAt: Date.now(), repos: {}, removed: {}, updated: {} };
+    const updatedMap = parseUpdated(statsJson);
+    const alts: Record<string, Alternative[]> = {};
+    const next: DirectoryCache = { fetchedAt: Date.now(), repos: {}, removed: {}, updated: {}, alts };
+    const candidates = parseCandidates(dir);
+    const stats = parseStats(statsJson);
+    const index = buildIndex(candidates);
+    const known = new Map(candidates.map((p) => [p.id, p]));
+    const exclude = new Set([...removedMap.keys(), ...installedIds]);
     for (const id of installedIds) {
       // '' marks "checked, not in the directory", so the next check does not refetch for it.
       next.repos[id] = directory.get(id)?.repo ?? '';
@@ -447,6 +458,12 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       if (r !== undefined) next.removed[id] = r;
       const u = updatedMap.get(id);
       if (u !== undefined) next.updated[id] = u;
+      // Only a plugin worth a second look gets alternatives: removed, or no release for STALE_DAYS.
+      if (r !== undefined || (u !== undefined && Date.now() - u >= STALE_DAYS * 86_400_000)) {
+        const own = known.get(id);
+        const found = findAlternatives({ id, name: own?.name ?? id, description: own?.description || descriptions.get(id) || '' }, candidates, index, stats, { now: Date.now(), exclude });
+        if (found.length) alts[id] = found;
+      }
     }
     this.cache = next;
     return next;
@@ -463,7 +480,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     this.pendingTip = null;
     this.refreshUi();
     try {
-      const cache = await this.loadDirectory(installed.map((p) => p.id));
+      const cache = await this.loadDirectory(installed.map((p) => p.id), new Map(installed.map((p) => [p.id, p.description])));
       const remotes = new Map<string, RemoteManifest | null>();
       const queue = installed.filter((p) => cache.repos[p.id] && !(p.id in cache.removed));
       const worker = async () => {
@@ -485,6 +502,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
         directory: new Map(Object.entries(cache.repos).filter(([, repo]) => repo).map(([id, repo]) => [id, { id, name: id, repo }])),
         removed: new Map(Object.entries(cache.removed)),
         updated: new Map(Object.entries(cache.updated)),
+        alternatives: new Map(Object.entries(cache.alts ?? {})),
         remotes,
         appVersion: apiVersion,
         holds: this.holds(),
@@ -737,6 +755,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       directory: new Map(Object.entries(c.repos).filter(([, repo]) => repo).map(([id, repo]) => [id, { id, name: id, repo }])),
       removed: new Map(Object.entries(c.removed)),
       updated: new Map(Object.entries(c.updated)),
+      alternatives: new Map(Object.entries(c.alts ?? {})),
       remotes,
       appVersion: apiVersion,
       holds: this.holds(),

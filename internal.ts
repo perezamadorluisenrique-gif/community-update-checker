@@ -23,6 +23,7 @@ export interface InstalledEntry {
   id: string;
   name: string;
   version: string;
+  description: string;
   enabled: boolean;
 }
 
@@ -34,6 +35,7 @@ export function listInstalled(app: App): InstalledEntry[] | null {
     id: m.id,
     name: m.name,
     version: m.version,
+    description: typeof m.description === 'string' ? m.description : '',
     enabled: pm.enabledPlugins instanceof Set && pm.enabledPlugins.has(m.id),
   }));
 }
