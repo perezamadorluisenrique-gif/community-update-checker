@@ -79,6 +79,8 @@ const zh: Messages = {
   'view.earlierHelp': '更新后出问题了？从 GitHub 上选择一个插件及其以前的发行版。',
   'view.earlierButton': '早期版本…',
   'view.earlierMenu': '安装早期版本…',
+  'view.goBackMenu': '回到 {version}（撤销更新）',
+  'notice.goBack': '回到 {version}',
   'view.earlierLabel': '安装早期版本',
   'view.update': '更新',
   'view.updating': '正在更新…',

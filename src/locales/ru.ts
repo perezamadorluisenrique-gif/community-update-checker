@@ -81,6 +81,8 @@ const ru: Messages = {
   'view.earlierHelp': 'Что-то пошло не так после обновления? Выберите плагин и один из его прежних релизов на GitHub.',
   'view.earlierButton': 'Предыдущие версии…',
   'view.earlierMenu': 'Установить предыдущую версию…',
+  'view.goBackMenu': 'Вернуть {version} (отменить обновление)',
+  'notice.goBack': 'Вернуть {version}',
   'view.earlierLabel': 'Установить предыдущую версию',
   'view.update': 'Обновить',
   'view.updating': 'Обновление…',

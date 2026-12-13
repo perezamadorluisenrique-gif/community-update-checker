@@ -81,6 +81,8 @@ const ptBR: Messages = {
   'view.earlierHelp': 'Algo deu errado depois de uma atualização? Escolha um plugin e uma de suas versões anteriores no GitHub.',
   'view.earlierButton': 'Versões anteriores…',
   'view.earlierMenu': 'Instalar uma versão anterior…',
+  'view.goBackMenu': 'Voltar para {version} (desfazer a atualização)',
+  'notice.goBack': 'Voltar para {version}',
   'view.earlierLabel': 'Instalar uma versão anterior',
   'view.update': 'Atualizar',
   'view.updating': 'Atualizando…',

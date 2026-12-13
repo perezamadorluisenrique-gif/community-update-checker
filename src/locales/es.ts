@@ -81,6 +81,8 @@ const es: Messages = {
   'view.earlierHelp': '¿Algo salió mal tras una actualización? Elige un complemento y una de sus versiones anteriores de GitHub.',
   'view.earlierButton': 'Versiones anteriores…',
   'view.earlierMenu': 'Instalar una versión anterior…',
+  'view.goBackMenu': 'Volver a {version} (deshacer la actualización)',
+  'notice.goBack': 'Volver a {version}',
   'view.earlierLabel': 'Instalar una versión anterior',
   'view.update': 'Actualizar',
   'view.updating': 'Actualizando…',

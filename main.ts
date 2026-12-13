@@ -6,8 +6,8 @@ import { createExtensions } from './src/api.ts';
 import type { InstallIntent, InstallResult, InstalledEvent, ReportSummary, RowAction, UpdateRadarApiV1 } from './src/api.ts';
 import { CapabilityConfirmModal, InstallRequestModal, PluginPicker, SnoozePicker, VersionModal } from './rollback-modal.ts';
 import type { ConfirmItem, RollbackHost, Target } from './rollback-modal.ts';
-import { applyFiles, checkManifest, releaseByTag, releasesSince, selectAssets, versionToIgnore } from './src/rollback.ts';
-import type { NewFiles, ReleaseEntry } from './src/rollback.ts';
+import { applyFiles, checkManifest, parseUndo, recordUndo, releaseByTag, releasesSince, selectAssets, undoVersion, versionToIgnore } from './src/rollback.ts';
+import type { NewFiles, ReleaseEntry, UndoMap } from './src/rollback.ts';
 import { VIEW_TYPE, UpdatesView } from './view.ts';
 import type { Host } from './view.ts';
 import { MAX_BYTES, compare } from './src/inspect.ts';
@@ -51,6 +51,8 @@ interface Settings extends HintSettings {
   statusBar: boolean;
   /** Plugin id -> the one version the user chose to skip. */
   ignored: Record<string, string>;
+  /** Plugin id -> its last update, while "Go back to <from>" is still offered. */
+  undo: UndoMap;
   /** Plugin id -> instant until which all its updates are hidden. */
   snoozed: Record<string, number>;
   /** Plugin id -> the newer version Update Radar is waiting on and when it first saw it. */
@@ -78,7 +80,7 @@ interface Settings extends HintSettings {
   themeHolds: ThemeHolds;
 }
 
-const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, snoozed: {}, seen: {}, minAgeDays: 0, lastChecked: 0, includePrereleases: false, checkThemes: true, showMore: true, inspectUpdates: true, confirmGains: true, trackCapabilities: true, weeklySummary: false, lastDigestWeek: '', themeHolds: { ignored: {}, snoozed: {}, seen: {} }, ...HINT_DEFAULTS, proHintShown: {} };
+const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, undo: {}, snoozed: {}, seen: {}, minAgeDays: 0, lastChecked: 0, includePrereleases: false, checkThemes: true, showMore: true, inspectUpdates: true, confirmGains: true, trackCapabilities: true, weeklySummary: false, lastDigestWeek: '', themeHolds: { ignored: {}, snoozed: {}, seen: {} }, ...HINT_DEFAULTS, proHintShown: {} };
 
 /** Where Update Radar shows a Pro tip; each is the `ref` of the Pro page it opens. */
 export type ProTipPlace = 'ur-update-all' | 'ur-rollback';
@@ -168,6 +170,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       ...DEFAULT_SETTINGS,
       ...data,
       ignored: { ...data?.ignored },
+      undo: parseUndo(data?.undo, Date.now()),
       snoozed: pruneSnoozed(parseSnoozed(data?.snoozed, Date.now()), null, Date.now()),
       seen: parseSeen(data?.seen),
       minAgeDays: parseMinAgeDays(data?.minAgeDays),
@@ -761,7 +764,14 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       const self = report.plugin.id === this.manifest.id;
       await installUpdate(this.app, report.repo, remote.raw);
       installed = { id: intent.id, name: intent.name, from: intent.from, to: intent.to, kind: 'update' };
-      new Notice(t('notice.updated', { plugin: report.plugin.name, version: remote.version }));
+      if (self) {
+        new Notice(t('notice.updated', { plugin: report.plugin.name, version: remote.version }));
+      } else {
+        // Remember where it came from, so the update can be undone in one click.
+        this.settings.undo = recordUndo(this.settings.undo, intent.id, intent.from, remote.version, Date.now());
+        await this.saveSettings();
+        this.updatedNotice(intent.id, report.plugin.name, remote.version, bulk);
+      }
       // Updating this plugin reloads it from inside the call: this instance is already unloaded.
       if (!self) {
         this.reports = this.reports.map((r) =>
@@ -882,6 +892,68 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     Object.assign(this.settings, hintsOff(this.settings));
     this.pendingTip = null;
     await this.saveSettings();
+  }
+
+  /** "X updated to 1.1.0." with a "Go back to 1.0.0" button; a single update only, so "Update all" does not stack buttons. */
+  private updatedNotice(id: string, name: string, version: string, bulk: number) {
+    const text = t('notice.updated', { plugin: name, version });
+    const back = bulk === 1 ? undoVersion(this.settings.undo, id, version, Date.now()) : null;
+    if (!back) {
+      new Notice(text);
+      return;
+    }
+    const notice = new Notice(
+      createFragment((f) => {
+        f.createDiv({ text });
+        const b = f.createEl('button', { text: t('notice.goBack', { version: back }), cls: 'mod-cta puc-go-back' });
+        b.addEventListener('click', (evt) => {
+          evt.stopPropagation();
+          notice.hide();
+          void this.goBack(id);
+        });
+      }),
+      15000,
+    );
+  }
+
+  /** The version the last update of `id` can be undone to, or null. */
+  undoTarget(id: string, installed: string): string | null {
+    return undoVersion(this.settings.undo, id, installed, Date.now());
+  }
+
+  /** Installs the version the last update of `id` replaced, from its GitHub release. */
+  async goBack(id: string): Promise<boolean> {
+    const target = this.rollbackTargets().find((x) => x.id === id);
+    if (!target) {
+      new Notice(t('notice.rollbackDirectoryOnly'));
+      return false;
+    }
+    const version = this.undoTarget(id, target.version);
+    if (!version) return false;
+    const release = await this.findRelease(target.repo, version);
+    if (!release) {
+      new Notice(t('error.noSuchRelease', { version }));
+      return false;
+    }
+    const ok = await this.installEarlier(target, release);
+    if (ok) {
+      this.settings.undo = recordUndo(this.settings.undo, id, '', '', Date.now());
+      await this.saveSettings();
+    }
+    return ok;
+  }
+
+  /** The GitHub release of `version`; tags are the bare version or "v" + version. Null when neither exists. */
+  private async findRelease(repo: string, version: string): Promise<ReleaseEntry | null> {
+    for (const tag of [version, `v${version}`]) {
+      try {
+        const release = releaseByTag(await this.fetchJson(`https://api.github.com/repos/${repo}/releases/tags/${tag}`), version);
+        if (release) return release;
+      } catch {
+        // try the next spelling
+      }
+    }
+    return null;
   }
 
   /** Plugins that can be rolled back: installed and listed in the directory, so their GitHub repository is known. */
@@ -1008,15 +1080,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
         repo = parseDirectory(dir).get(id)?.repo ?? '';
         if (!repo) return fail(t('error.notInDirectory', { id }));
       }
-      let release: ReleaseEntry | null = null;
-      for (const tag of [version, `v${version}`]) {
-        try {
-          release = releaseByTag(await this.fetchJson(`https://api.github.com/repos/${repo}/releases/tags/${tag}`), version);
-        } catch {
-          release = null;
-        }
-        if (release) break;
-      }
+      const release = await this.findRelease(repo, version);
       if (!release) return fail(t('error.noSuchRelease', { version }));
       const assets = selectAssets(release, repo);
       if (!assets) return fail(t('notice.noAssets', { version }));

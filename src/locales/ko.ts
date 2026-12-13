@@ -79,6 +79,8 @@ const ko: Messages = {
   'view.earlierHelp': '업데이트 후에 문제가 생겼나요? 플러그인을 고르고 GitHub의 이전 릴리스 중 하나를 선택하세요.',
   'view.earlierButton': '이전 버전…',
   'view.earlierMenu': '이전 버전 설치…',
+  'view.goBackMenu': '{version}(으)로 되돌리기(업데이트 취소)',
+  'notice.goBack': '{version}(으)로 되돌리기',
   'view.earlierLabel': '이전 버전 설치',
   'view.update': '업데이트',
   'view.updating': '업데이트 중…',

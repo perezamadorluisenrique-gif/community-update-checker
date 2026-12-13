@@ -42,6 +42,10 @@ export interface Host {
   changesSince(repo: string, installed: string, available: string): Promise<ReleaseEntry[]>;
   /** Opens the list of earlier versions of one plugin. */
   rollback(id: string): void;
+  /** The version the last update of a plugin can be undone to, or null. */
+  undoTarget(id: string, installed: string): string | null;
+  /** Undoes the last update of a plugin. */
+  goBack(id: string): Promise<boolean>;
   /** Entries other plugins add to a row's menu. */
   extraActions(report: PluginReport): RowAction[];
   /** Installed community themes from the last check; empty when themes are not checked. */
@@ -365,6 +369,8 @@ export class UpdatesView extends ItemView {
       if (!r.repo && !snoozable(r) && !extra.length) return;
       evt.preventDefault();
       const menu = new Menu();
+      const back = r.repo ? this.host.undoTarget(r.plugin.id, r.plugin.version) : null;
+      if (back) menu.addItem((item) => item.setTitle(t('view.goBackMenu', { version: back })).setIcon('undo-2').onClick(() => void this.host.goBack(r.plugin.id)));
       if (r.repo) menu.addItem((item) => item.setTitle(t('view.earlierMenu')).setIcon('history').onClick(() => this.host.rollback(r.plugin.id)));
       if (snoozable(r)) this.addSnoozeItems(menu, r);
       if (extra.length) menu.addSeparator();

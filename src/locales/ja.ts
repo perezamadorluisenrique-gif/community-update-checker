@@ -79,6 +79,8 @@ const ja: Messages = {
   'view.earlierHelp': 'アップデート後に問題が出ましたか？ プラグインを選び、GitHub にあるその以前のリリースを選んでください。',
   'view.earlierButton': '以前のバージョン…',
   'view.earlierMenu': '以前のバージョンをインストール…',
+  'view.goBackMenu': '{version} に戻す（更新を取り消す）',
+  'notice.goBack': '{version} に戻す',
   'view.earlierLabel': '以前のバージョンをインストール',
   'view.update': 'アップデート',
   'view.updating': 'アップデート中…',

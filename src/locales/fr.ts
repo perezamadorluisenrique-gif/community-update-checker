@@ -81,6 +81,8 @@ const fr: Messages = {
   'view.earlierHelp': 'Un problème après une mise à jour ? Choisissez un module et l’une de ses versions précédentes sur GitHub.',
   'view.earlierButton': 'Versions antérieures…',
   'view.earlierMenu': 'Installer une version antérieure…',
+  'view.goBackMenu': 'Revenir à {version} (annuler la mise à jour)',
+  'notice.goBack': 'Revenir à {version}',
   'view.earlierLabel': 'Installer une version antérieure',
   'view.update': 'Mettre à jour',
   'view.updating': 'Mise à jour…',
