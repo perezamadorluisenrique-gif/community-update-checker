@@ -14,7 +14,7 @@ import { MAX_BYTES, compare } from './src/inspect.ts';
 import { needsScan, parseHistory, prune, record, scan } from './src/capabilities.ts';
 import type { CapabilityHistory } from './src/capabilities.ts';
 import { CapabilitiesModal } from './capabilities-modal.ts';
-import { appendDigest, dailyNotePath, observe, parseState, recentChanges, renderDigest, weekKey } from './src/digest.ts';
+import { appendDigest, dailyNotePath, observe, parseState, recentChanges, recentReleases, renderDigest, renderReleases, weekKey } from './src/digest.ts';
 import type { VersionState } from './src/digest.ts';
 import { gainedLines, parseInspections } from './src/inspect-ui.ts';
 import type { InspectionState } from './src/inspect-ui.ts';
@@ -264,15 +264,33 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     return { heading: t('digest.heading'), summary: t('digest.summary', { count }), added: t('digest.added') };
   }
 
+  /**
+   * The block for this week, or null when there is nothing to say. First the version changes Update Radar saw in
+   * this vault; with none (a new install, or a quiet week), the installed plugins whose latest release the
+   * directory dates in the last 7 days, so the summary is useful from the first week.
+   */
+  private weeklyBlock(key: string): string | null {
+    const now = Date.now();
+    const changes = recentChanges(this.versionState.log, now);
+    if (changes.length) return renderDigest(changes, key, this.digestText(changes.length));
+    const releases = recentReleases(listInstalled(this.app) ?? [], new Map(Object.entries(this.cache?.updated ?? {})), now);
+    if (!releases.length) return null;
+    return renderReleases(releases, key, {
+      heading: t('digest.heading'),
+      summary: t('digest.summaryReleased', { count: releases.length }),
+      released: (date) => t('digest.releasedOn', { date }),
+    });
+  }
+
   /** Puts the list of plugins that changed in the last 7 days at the cursor. Always the user's own action. */
   private insertWeeklySummary(editor: Editor) {
     void this.trackVersions();
-    const changes = recentChanges(this.versionState.log, Date.now());
-    if (!changes.length) {
+    const block = this.weeklyBlock(weekKey(new Date()));
+    if (!block) {
       new Notice(t('notice.noWeeklyChanges'));
       return;
     }
-    editor.replaceSelection(renderDigest(changes, weekKey(new Date()), this.digestText(changes.length)));
+    editor.replaceSelection(block);
   }
 
   /** The daily note's file, from the core Daily notes settings (folder and date format), or null when it does not exist yet. */
@@ -298,11 +316,10 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     if (!this.settings.weeklySummary || !this.loaded) return;
     const key = weekKey(new Date());
     if (this.settings.lastDigestWeek === key) return;
-    const changes = recentChanges(this.versionState.log, Date.now());
-    if (changes.length) {
+    const block = this.weeklyBlock(key);
+    if (block) {
       const file = await this.todaysDailyNote();
       if (!file) return;
-      const block = renderDigest(changes, key, this.digestText(changes.length));
       await this.app.vault.process(file, (note) => appendDigest(note, block, key));
     }
     this.settings.lastDigestWeek = key;

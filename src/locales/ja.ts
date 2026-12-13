@@ -237,6 +237,8 @@ const ja: Messages = {
   'digest.heading': "Update Radar：直近 7 日間のプラグインの変更",
   'digest.summary': "直近 7 日間に変更があったプラグイン：{count}",
   'digest.added': "新規",
+  'digest.summaryReleased': "過去7日間に新しいバージョンが出たプラグイン: {count}",
+  'digest.releasedOn': "{date} に公開",
   'notice.noWeeklyChanges': "直近 7 日間に変更されたプラグインはありません。",
 };
 

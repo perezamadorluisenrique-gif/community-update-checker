@@ -240,6 +240,8 @@ const es: Messages = {
   'digest.heading': "Update Radar: cambios en plugins, últimos 7 días",
   'digest.summary': "Plugins que cambiaron en los últimos 7 días: {count}",
   'digest.added': "nuevo",
+  'digest.summaryReleased': "Plugins con una versión nueva en los últimos 7 días: {count}",
+  'digest.releasedOn': "publicado el {date}",
   'notice.noWeeklyChanges': "Ningún plugin cambió en los últimos 7 días.",
 };
 

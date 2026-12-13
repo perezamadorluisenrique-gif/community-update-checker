@@ -109,6 +109,49 @@ export function renderDigest(changes: readonly VersionChange[], key: string, tex
   return [`## ${text.heading}`, marker(key), '', text.summary, '', ...lines, ''].join('\n');
 }
 
+export interface Release {
+  id: string;
+  name: string;
+  /** When the directory says the plugin published its latest release. */
+  at: number;
+}
+
+/**
+ * Installed plugins whose latest release is from the last `days` days, by the directory's own dates. This is
+ * the fallback for a week in which no version changed in this vault (or before Update Radar has seen one):
+ * it needs no history. Sorted by name; a date in the future is ignored.
+ */
+export function recentReleases(installed: readonly InstalledPlugin[], updated: ReadonlyMap<string, number>, now: number, days = WINDOW_DAYS): Release[] {
+  const out: Release[] = [];
+  for (const p of installed) {
+    const at = updated.get(p.id);
+    if (at === undefined || !Number.isFinite(at) || at > now || now - at > days * DAY_MS) continue;
+    out.push({ id: p.id, name: p.name, at });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export interface ReleaseText {
+  heading: string;
+  /** "Plugins with a new release in the last 7 days: 4". */
+  summary: string;
+  /** "released 2026-12-10". */
+  released: (date: string) => string;
+}
+
+/** `2026-12-10`, on the local calendar. */
+export function isoDay(ms: number): string {
+  const d = new Date(ms);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
+/** The same block as `renderDigest`, from directory release dates. */
+export function renderReleases(releases: readonly Release[], key: string, text: ReleaseText): string {
+  const lines = releases.map((r) => `- **${plain(r.name)}** (${text.released(isoDay(r.at))})`);
+  return [`## ${text.heading}`, marker(key), '', text.summary, '', ...lines, ''].join('\n');
+}
+
 /** Appends the block to a note unless that week's block is already there. Returns the same text when it is. */
 export function appendDigest(note: string, block: string, key: string): string {
   if (note.includes(marker(key))) return note;

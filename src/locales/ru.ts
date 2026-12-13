@@ -240,6 +240,8 @@ const ru: Messages = {
   'digest.heading': "Update Radar: изменения плагинов за 7 дней",
   'digest.summary': "Плагинов изменилось за последние 7 дней: {count}",
   'digest.added': "новый",
+  'digest.summaryReleased': "Плагинов с новой версией за последние 7 дней: {count}",
+  'digest.releasedOn': "выпущено {date}",
   'notice.noWeeklyChanges': "За последние 7 дней ни один плагин не менялся.",
 };
 

@@ -74,3 +74,27 @@ test('dailyNotePath', () => {
   assert.equal(dailyNotePath('/Journal/Days/', '2026-12-14'), 'Journal/Days/2026-12-14.md');
   assert.equal(dailyNotePath(undefined, 'x.md'), 'x.md');
 });
+
+import { isoDay, recentReleases, renderReleases } from '../src/digest.ts';
+
+test('releases: installed plugins with a directory release in the last 7 days, by name', () => {
+  const now = new Date(2026, 11, 13, 12).getTime();
+  const day = 86_400_000;
+  const installed = ['b', 'a', 'c', 'd', 'e'].map((id) => ({ id, name: id.toUpperCase(), version: '1.0.0', description: '', enabled: true }));
+  const updated = new Map([
+    ['a', now - day],
+    ['b', now - 6 * day],
+    ['c', now - 8 * day],
+    ['d', now + day],
+    ['zzz', now - day],
+  ]);
+  assert.deepEqual(recentReleases(installed, updated, now).map((r) => r.name), ['A', 'B']);
+  assert.deepEqual(recentReleases(installed, new Map(), now), []);
+});
+
+test('releases: the block has the marker, the count and one dated line per plugin', () => {
+  const at = new Date(2026, 11, 10, 9).getTime();
+  assert.equal(isoDay(at), '2026-12-10');
+  const block = renderReleases([{ id: 'a', name: 'A [x]', at }], '2026-W50', { heading: 'H', summary: 'S: 1', released: (d) => `released ${d}` });
+  assert.equal(block, '## H\n<!-- update-radar-week:2026-W50 -->\n\nS: 1\n\n- **A x** (released 2026-12-10)\n');
+});
