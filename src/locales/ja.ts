@@ -231,6 +231,13 @@ const ja: Messages = {
   'capl.clipboard-and-external': "クリップボードを使う・他のアプリを開く",
   'setting.trackCaps.name': "各プラグインができることを追跡する",
   'setting.trackCaps.desc': "インストール済みの各プラグインの main.js をバックグラウンドでテキストとして読み、どのバージョンから Web リクエスト、Vault 外のファイル操作、プログラム起動を行うかを記録します。何もダウンロード・送信・実行しません。",
+  'command.weeklySummary': "今週のプラグイン概要を挿入",
+  'setting.weeklySummary.name': "デイリーノートに週次概要を追加",
+  'setting.weeklySummary.desc': "週に一度、直近 7 日間に変更があったプラグインの短い一覧を、今日のデイリーノートの末尾に追加します。編集するのは既存のデイリーノートだけで、新規作成はしません。既定ではオフです。コマンド「今週のプラグイン概要を挿入」を使えば、いつでもカーソル位置に同じ内容を挿入できます。",
+  'digest.heading': "Update Radar：直近 7 日間のプラグインの変更",
+  'digest.summary': "直近 7 日間に変更があったプラグイン：{count}",
+  'digest.added': "新規",
+  'notice.noWeeklyChanges': "直近 7 日間に変更されたプラグインはありません。",
 };
 
 export default ja;

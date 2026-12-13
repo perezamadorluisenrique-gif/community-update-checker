@@ -234,6 +234,13 @@ const es: Messages = {
   'capl.clipboard-and-external': "Usa el portapapeles o abre otras apps",
   'setting.trackCaps.name': "Seguir qué puede hacer cada plugin",
   'setting.trackCaps.desc': "Lee como texto el main.js de cada plugin instalado, en segundo plano, y recuerda desde qué versión hace peticiones web, toca archivos fuera del vault o inicia programas. No se descarga ni se envía nada, y no se ejecuta nada.",
+  'command.weeklySummary': "Insertar el resumen semanal de plugins",
+  'setting.weeklySummary.name': "Resumen semanal en la nota diaria",
+  'setting.weeklySummary.desc': "Una vez por semana, añade al final de la nota diaria de hoy una lista corta de los plugins que cambiaron en los últimos 7 días. Solo edita una nota diaria que ya exista; no crea ninguna. Desactivado por defecto. El comando «Insertar el resumen semanal de plugins» hace lo mismo en el cursor, cuando quieras.",
+  'digest.heading': "Update Radar: cambios en plugins, últimos 7 días",
+  'digest.summary': "Plugins que cambiaron en los últimos 7 días: {count}",
+  'digest.added': "nuevo",
+  'notice.noWeeklyChanges': "Ningún plugin cambió en los últimos 7 días.",
 };
 
 export default es;

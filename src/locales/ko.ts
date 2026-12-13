@@ -231,6 +231,13 @@ const ko: Messages = {
   'capl.clipboard-and-external': "클립보드를 사용하거나 다른 앱을 엶",
   'setting.trackCaps.name': "각 플러그인이 할 수 있는 일 추적",
   'setting.trackCaps.desc': "설치된 각 플러그인의 main.js를 백그라운드에서 텍스트로 읽고, 어느 버전부터 웹 요청을 보내거나 보관함 밖 파일을 다루거나 프로그램을 실행하는지 기억합니다. 아무것도 다운로드·전송·실행하지 않습니다.",
+  'command.weeklySummary': "이번 주 플러그인 요약 삽입",
+  'setting.weeklySummary.name': "데일리 노트에 주간 요약 추가",
+  'setting.weeklySummary.desc': "일주일에 한 번, 최근 7일 동안 변경된 플러그인의 짧은 목록을 오늘 데일리 노트 끝에 추가합니다. 이미 있는 데일리 노트만 수정하며 새로 만들지 않습니다. 기본값은 꺼짐입니다. 「이번 주 플러그인 요약 삽입」 명령은 원할 때 언제든 커서 위치에 같은 내용을 넣습니다.",
+  'digest.heading': "Update Radar: 최근 7일 플러그인 변경",
+  'digest.summary': "최근 7일 동안 변경된 플러그인: {count}",
+  'digest.added': "신규",
+  'notice.noWeeklyChanges': "최근 7일 동안 변경된 플러그인이 없습니다.",
 };
 
 export default ko;

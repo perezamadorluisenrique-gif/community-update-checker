@@ -234,6 +234,13 @@ const ptBR: Messages = {
   'capl.clipboard-and-external': "Usa a área de transferência ou abre outros apps",
   'setting.trackCaps.name': "Acompanhar o que cada plugin pode fazer",
   'setting.trackCaps.desc': "Lê como texto o main.js de cada plugin instalado, em segundo plano, e lembra desde qual versão ele faz requisições web, mexe em arquivos fora do cofre ou inicia programas. Nada é baixado, enviado ou executado.",
+  'command.weeklySummary': "Inserir o resumo semanal de plugins",
+  'setting.weeklySummary.name': "Resumo semanal na nota diária",
+  'setting.weeklySummary.desc': "Uma vez por semana, adiciona ao fim da nota diária de hoje uma lista curta dos plugins que mudaram nos últimos 7 dias. Só edita uma nota diária que já exista; não cria nenhuma. Desativado por padrão. O comando “Inserir o resumo semanal de plugins” faz o mesmo no cursor, quando você quiser.",
+  'digest.heading': "Update Radar: mudanças em plugins, últimos 7 dias",
+  'digest.summary': "Plugins que mudaram nos últimos 7 dias: {count}",
+  'digest.added': "novo",
+  'notice.noWeeklyChanges': "Nenhum plugin mudou nos últimos 7 dias.",
 };
 
 export default ptBR;

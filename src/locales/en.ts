@@ -237,6 +237,13 @@ const en = {
   'capl.clipboard-and-external': "Uses the clipboard or opens other apps",
   'setting.trackCaps.name': "Keep track of what each plugin can do",
   'setting.trackCaps.desc': "Reads every installed plugin's main.js as text, in the background, and remembers since which version it makes web requests, touches files outside the vault or starts programs. Nothing is downloaded or sent, and nothing is run.",
+  'command.weeklySummary': "Insert this week's plugin summary",
+  'setting.weeklySummary.name': "Weekly summary in the daily note",
+  'setting.weeklySummary.desc': "Once a week, adds a short list of the plugins that changed in the last 7 days to the end of today's daily note. Only an existing daily note is edited; none is created. Off by default. The command \"Insert this week's plugin summary\" does the same at the cursor, whenever you want.",
+  'digest.heading': "Update Radar: plugin changes, last 7 days",
+  'digest.summary': "Plugins that changed in the last 7 days: {count}",
+  'digest.added': "new",
+  'notice.noWeeklyChanges': "No plugin changed in the last 7 days.",
 } as const;
 
 export default en;
