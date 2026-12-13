@@ -237,6 +237,21 @@ const en = {
   'capl.clipboard-and-external': "Uses the clipboard or opens other apps",
   'setting.trackCaps.name': "Keep track of what each plugin can do",
   'setting.trackCaps.desc': "Reads every installed plugin's main.js as text, in the background, and remembers since which version it makes web requests, touches files outside the vault or starts programs. Nothing is downloaded or sent, and nothing is run.",
+  // Weekly summary in the daily note
+  'digest.heading': "Update Radar: this week",
+  'digest.summary': "{count} of your plugins had a new release since {since}:",
+  'digest.line': "- {name}: released {date}",
+  'digest.lineReady': "- {name}: released {date}, update to {version} is ready",
+  'digest.more': "...and {count} more.",
+  'digest.waiting': "Updates waiting to be installed: {count}.",
+  'command.digest': "Add this week's plugin summary to today's note",
+  'setting.digest.name': "Weekly summary in your daily note",
+  'setting.digest.desc': "Once a week, adds a short list of your plugins that had a new release to today's daily note (the core daily notes plugin). It only adds to a note that already exists and never creates one. Off until you turn it on.",
+  'digest.notice.added': "Added the weekly summary to {note}.",
+  'digest.notice.none': "No plugin of yours had a new release this week.",
+  'digest.notice.noNote': "Today's daily note does not exist yet. Create it and try again.",
+  'digest.notice.noPlugin': "Turn on the core daily notes plugin to use this.",
+  'digest.notice.failed': "Could not write the summary: {reason}",
 } as const;
 
 export default en;

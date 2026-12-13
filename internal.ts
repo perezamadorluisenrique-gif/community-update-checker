@@ -123,3 +123,15 @@ export async function reloadTheme(app: App, name: string, cssPath: string): Prom
   if (typeof cc.readThemes === 'function') await cc.readThemes();
   if (cc.theme === name && typeof cc.loadTheme === 'function') await cc.loadTheme();
 }
+
+/**
+ * The core Daily notes plugin's folder and date format, or null while that
+ * plugin is off (or this Obsidian keeps it somewhere else). Read only.
+ */
+export function dailyNoteOptions(app: App): { folder?: unknown; format?: unknown } | null {
+  const internal = (app as unknown as { internalPlugins?: { getPluginById?: (id: string) => { enabled?: boolean; instance?: { options?: unknown } } | undefined } }).internalPlugins;
+  const plugin = internal?.getPluginById?.('daily-notes');
+  const options = plugin?.instance?.options;
+  if (!plugin?.enabled || typeof options !== 'object' || options === null) return null;
+  return options;
+}

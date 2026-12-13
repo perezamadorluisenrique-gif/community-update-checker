@@ -231,6 +231,21 @@ const ja: Messages = {
   'capl.clipboard-and-external': "クリップボードを使う・他のアプリを開く",
   'setting.trackCaps.name': "各プラグインができることを追跡する",
   'setting.trackCaps.desc': "インストール済みの各プラグインの main.js をバックグラウンドでテキストとして読み、どのバージョンから Web リクエスト、Vault 外のファイル操作、プログラム起動を行うかを記録します。何もダウンロード・送信・実行しません。",
+  // Weekly summary in the daily note
+  'digest.heading': "Update Radar: 今週",
+  'digest.summary': "{since} 以降に、{count} 個のプラグインに新しいバージョンが出ました:",
+  'digest.line': "- {name}: {date} に公開",
+  'digest.lineReady': "- {name}: {date} に公開、{version} へのアップデートの準備ができています",
+  'digest.more': "...ほか {count} 個。",
+  'digest.waiting': "インストール待ちのアップデート: {count} 件。",
+  'command.digest': "今週のプラグインのまとめを今日のノートに追加",
+  'setting.digest.name': "デイリーノートに週のまとめを追加",
+  'setting.digest.desc': "週に一度、新しいバージョンが出たプラグインの短い一覧を、今日のデイリーノート（コアの「デイリーノート」プラグイン）に追記します。すでにあるノートにだけ追記し、新しいノートは作りません。オンにするまでオフです。",
+  'digest.notice.added': "週のまとめを {note} に追加しました。",
+  'digest.notice.none': "今週、新しいバージョンが出たプラグインはありません。",
+  'digest.notice.noNote': "今日のデイリーノートがまだありません。作成してからもう一度お試しください。",
+  'digest.notice.noPlugin': "これを使うには、コアの「デイリーノート」プラグインをオンにしてください。",
+  'digest.notice.failed': "まとめを書き込めませんでした: {reason}",
 };
 
 export default ja;

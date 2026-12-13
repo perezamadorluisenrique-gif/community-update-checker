@@ -1,7 +1,8 @@
-import { Notice, Plugin, PluginSettingTab, Setting, TFile, apiVersion, normalizePath, requestUrl } from 'obsidian';
+import { Notice, Plugin, PluginSettingTab, Setting, TFile, apiVersion, moment, normalizePath, requestUrl } from 'obsidian';
 import type { App, SettingDefinitionItem } from 'obsidian';
 
-import { activeTheme, canReload, installUpdate, listInstalled, pluginDir, reloadPlugin, reloadTheme } from './internal.ts';
+import { activeTheme, canReload, dailyNoteOptions, installUpdate, listInstalled, pluginDir, reloadPlugin, reloadTheme } from './internal.ts';
+import { appendBlock, buildDigest, dailyNotePath, digestDue, weeklyChanges } from './src/digest.ts';
 import { createExtensions } from './src/api.ts';
 import type { InstallIntent, InstallResult, InstalledEvent, ReportSummary, RowAction, UpdateRadarApiV1 } from './src/api.ts';
 import { CapabilityConfirmModal, InstallRequestModal, PluginPicker, SnoozePicker, VersionModal } from './rollback-modal.ts';
@@ -68,11 +69,15 @@ interface Settings extends HintSettings {
   confirmGains: boolean;
   /** Read every installed plugin's main.js in the background and remember what it can do since which version. */
   trackCapabilities: boolean;
+  /** Once a week, add the plugins that had a release to today's daily note. Off until the user turns it on. */
+  weeklyDigest: boolean;
+  /** When the last weekly summary was written (or found empty). */
+  lastDigest: number;
   /** Ignored versions, snoozes and the wait clock of themes, keyed by theme name. */
   themeHolds: ThemeHolds;
 }
 
-const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, snoozed: {}, seen: {}, minAgeDays: 0, lastChecked: 0, includePrereleases: false, checkThemes: true, showMore: true, inspectUpdates: true, confirmGains: true, trackCapabilities: true, themeHolds: { ignored: {}, snoozed: {}, seen: {} }, ...HINT_DEFAULTS, proHintShown: {} };
+const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, snoozed: {}, seen: {}, minAgeDays: 0, lastChecked: 0, includePrereleases: false, checkThemes: true, showMore: true, inspectUpdates: true, confirmGains: true, trackCapabilities: true, weeklyDigest: false, lastDigest: 0, themeHolds: { ignored: {}, snoozed: {}, seen: {} }, ...HINT_DEFAULTS, proHintShown: {} };
 
 /** Where Update Radar shows a Pro tip; each is the `ref` of the Pro page it opens. */
 export type ProTipPlace = 'ur-update-all' | 'ur-rollback';
@@ -169,6 +174,8 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       inspectUpdates: data?.inspectUpdates !== false,
       confirmGains: data?.confirmGains !== false,
       trackCapabilities: data?.trackCapabilities !== false,
+      weeklyDigest: data?.weeklyDigest === true,
+      lastDigest: typeof data?.lastDigest === 'number' && Number.isFinite(data.lastDigest) ? data.lastDigest : 0,
     };
     delete (this.settings as Partial<Stored>).capabilities;
     delete (this.settings as Partial<Stored>).inspections;
@@ -188,6 +195,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     this.addCommand({ id: 'snooze-plugin', name: t('command.snoozePlugin'), icon: 'bell-off', callback: () => void this.chooseSnooze() });
     this.addCommand({ id: 'update-all', name: t('command.updateAll'), icon: 'download', callback: () => void this.updateAll() });
     this.addCommand({ id: 'show-capabilities', name: t('command.capabilities'), icon: 'shield', callback: () => this.openCapabilities() });
+    this.addCommand({ id: 'weekly-digest', name: t('command.digest'), icon: 'calendar-check', callback: () => void this.writeDigest(true) });
     this.addCommand({ id: 'update-all-themes', name: t('command.updateAllThemes'), icon: 'palette', callback: () => void this.updateAllThemes() });
     this.addSettingTab(new UpdateCheckerSettingTab(this.app, this));
 
@@ -514,6 +522,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       await this.saveSettings();
       this.extensions.emit('checked', { reports: this.reports.map((r) => this.summary(r)), manual });
       void this.inspectPending();
+      void this.writeDigest(false);
       if (manual) new Notice(checkedNotice(pendingUpdates(this.reports).length, pendingThemes(this.themeReports).length, this.themeReports.length > 0));
     } catch (e) {
       // No connection is the usual cause; stay quiet unless the user asked.
@@ -521,6 +530,47 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     } finally {
       this.checking = false;
       this.refreshUi();
+    }
+  }
+
+  /**
+   * Adds the week's summary to today's daily note (the core Daily notes plugin).
+   * Automatic runs need the setting, happen at most once a week, and only add to
+   * a note that already exists: a missing note is tried again at the next check,
+   * and nothing is ever created. The command (`manual`) always adds one, and says why when it cannot.
+   */
+  async writeDigest(manual: boolean): Promise<void> {
+    if (!manual && (!this.settings.weeklyDigest || !digestDue(this.settings.lastDigest, Date.now()))) return;
+    const daily = dailyNoteOptions(this.app);
+    if (!daily) {
+      if (manual) new Notice(t('digest.notice.noPlugin'));
+      return;
+    }
+    const now = Date.now();
+    const updated = new Map(Object.entries(this.cache?.updated ?? {}));
+    const block = buildDigest(weeklyChanges(this.reports, updated, now), pendingUpdates(this.reports).length, now);
+    if (!block) {
+      if (manual) new Notice(t('digest.notice.none'));
+      else {
+        this.settings.lastDigest = now;
+        await this.saveSettings();
+      }
+      return;
+    }
+    const path = normalizePath(dailyNotePath(daily, (format) => moment().format(format)));
+    const file = this.app.vault.getAbstractFileByPath(path);
+    if (!(file instanceof TFile)) {
+      if (manual) new Notice(t('digest.notice.noNote'));
+      return;
+    }
+    try {
+      await this.app.vault.process(file, (text) => appendBlock(text, block));
+      this.settings.lastDigest = now;
+      await this.saveSettings();
+      if (manual) new Notice(t('digest.notice.added', { note: file.basename }));
+    } catch (e) {
+      if (manual) new Notice(t('digest.notice.failed', { reason: e instanceof Error ? e.message : String(e) }));
+      else console.warn('update-radar: could not write the weekly summary', e);
     }
   }
 
@@ -1053,6 +1103,7 @@ const TEXT = {
   inspectUpdates: { name: t('setting.inspect.name'), desc: t('setting.inspect.desc') },
   confirmGains: { name: t('setting.confirmGains.name'), desc: t('setting.confirmGains.desc') },
   trackCapabilities: { name: t('setting.trackCaps.name'), desc: t('setting.trackCaps.desc') },
+  weeklyDigest: { name: t('setting.digest.name'), desc: t('setting.digest.desc') },
 };
 
 class UpdateCheckerSettingTab extends PluginSettingTab {
@@ -1080,6 +1131,7 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
       { ...TEXT.inspectUpdates, control: { type: 'toggle', key: 'inspectUpdates', defaultValue: DEFAULT_SETTINGS.inspectUpdates } },
       { ...TEXT.confirmGains, control: { type: 'toggle', key: 'confirmGains', defaultValue: DEFAULT_SETTINGS.confirmGains } },
       { ...TEXT.trackCapabilities, control: { type: 'toggle', key: 'trackCapabilities', defaultValue: DEFAULT_SETTINGS.trackCapabilities } },
+      { ...TEXT.weeklyDigest, control: { type: 'toggle', key: 'weeklyDigest', defaultValue: DEFAULT_SETTINGS.weeklyDigest } },
       ...(moreDefinitions() as SettingDefinitionItem[]),
     ];
   }
@@ -1095,6 +1147,7 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
     if (key === 'minAgeDays') this.plugin.rebuildKeepingRemotes();
     if (key === 'statusBar') this.plugin.applyStatusBar();
     if (key === 'showMore') this.plugin.refreshViews();
+    if (key === 'weeklyDigest' && value) void this.plugin.writeDigest(false);
     if (key === 'trackCapabilities' && value) void this.plugin.scanCapabilities();
     if (key === 'inspectUpdates') {
       if (value) void this.plugin.inspectPending();
@@ -1176,6 +1229,11 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
       .setName(TEXT.trackCapabilities.name)
       .setDesc(TEXT.trackCapabilities.desc)
       .addToggle((t) => t.setValue(this.plugin.settings.trackCapabilities).onChange((v) => this.setControlValue('trackCapabilities', v)));
+
+    new Setting(containerEl)
+      .setName(TEXT.weeklyDigest.name)
+      .setDesc(TEXT.weeklyDigest.desc)
+      .addToggle((t) => t.setValue(this.plugin.settings.weeklyDigest).onChange((v) => this.setControlValue('weeklyDigest', v)));
 
     renderMore(this.containerEl, (el) => new Setting(el));
   }

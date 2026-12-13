@@ -234,6 +234,21 @@ const fr: Messages = {
   'capl.clipboard-and-external': "Utilise le presse-papiers ou ouvre d'autres apps",
   'setting.trackCaps.name': "Suivre ce que chaque plugin peut faire",
   'setting.trackCaps.desc': "Lit comme texte le main.js de chaque plugin installé, en arrière-plan, et retient depuis quelle version il fait des requêtes web, touche des fichiers hors du coffre ou lance des programmes. Rien n'est téléchargé, envoyé ni exécuté.",
+  // Weekly summary in the daily note
+  'digest.heading': "Update Radar : cette semaine",
+  'digest.summary': "{count} de vos plugins ont une nouvelle version depuis le {since} :",
+  'digest.line': "- {name} : publié le {date}",
+  'digest.lineReady': "- {name} : publié le {date}, la mise à jour vers {version} est prête",
+  'digest.more': "...et {count} de plus.",
+  'digest.waiting': "Mises à jour en attente d'installation : {count}.",
+  'command.digest': "Ajouter le résumé hebdomadaire des plugins à la note du jour",
+  'setting.digest.name': "Résumé hebdomadaire dans votre note quotidienne",
+  'setting.digest.desc': "Une fois par semaine, ajoute à la note quotidienne du jour (le plugin de base Notes quotidiennes) une courte liste de vos plugins qui ont publié une nouvelle version. Il ne fait qu'ajouter à une note déjà existante et n'en crée jamais. Désactivé tant que vous ne l'activez pas.",
+  'digest.notice.added': "Résumé hebdomadaire ajouté à {note}.",
+  'digest.notice.none': "Aucun de vos plugins n'a de nouvelle version cette semaine.",
+  'digest.notice.noNote': "La note quotidienne du jour n'existe pas encore. Créez-la puis réessayez.",
+  'digest.notice.noPlugin': "Activez le plugin de base Notes quotidiennes pour l'utiliser.",
+  'digest.notice.failed': "Impossible d'écrire le résumé : {reason}",
 };
 
 export default fr;

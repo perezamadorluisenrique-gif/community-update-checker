@@ -234,6 +234,21 @@ const ptBR: Messages = {
   'capl.clipboard-and-external': "Usa a área de transferência ou abre outros apps",
   'setting.trackCaps.name': "Acompanhar o que cada plugin pode fazer",
   'setting.trackCaps.desc': "Lê como texto o main.js de cada plugin instalado, em segundo plano, e lembra desde qual versão ele faz requisições web, mexe em arquivos fora do cofre ou inicia programas. Nada é baixado, enviado ou executado.",
+  // Weekly summary in the daily note
+  'digest.heading': "Update Radar: esta semana",
+  'digest.summary': "{count} dos seus plugins tiveram uma versão nova desde {since}:",
+  'digest.line': "- {name}: lançado em {date}",
+  'digest.lineReady': "- {name}: lançado em {date}, a atualização para {version} está pronta",
+  'digest.more': "...e mais {count}.",
+  'digest.waiting': "Atualizações aguardando instalação: {count}.",
+  'command.digest': "Adicionar o resumo semanal de plugins à nota de hoje",
+  'setting.digest.name': "Resumo semanal na sua nota diária",
+  'setting.digest.desc': "Uma vez por semana, adiciona à nota diária de hoje (o plugin básico Notas diárias) uma lista curta dos seus plugins que tiveram uma versão nova. Só acrescenta a uma nota que já existe e nunca cria nenhuma. Desativado até você ativar.",
+  'digest.notice.added': "Resumo semanal adicionado a {note}.",
+  'digest.notice.none': "Nenhum dos seus plugins teve versão nova esta semana.",
+  'digest.notice.noNote': "A nota diária de hoje ainda não existe. Crie-a e tente de novo.",
+  'digest.notice.noPlugin': "Ative o plugin básico Notas diárias para usar isto.",
+  'digest.notice.failed': "Não foi possível escrever o resumo: {reason}",
 };
 
 export default ptBR;

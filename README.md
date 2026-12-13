@@ -30,6 +30,7 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 - **Compatibility.** An update that needs a newer Obsidian than yours is listed apart, with the version it needs, and is never offered.
 - **Theme updates.** Community themes installed in the vault are checked too, the same way Obsidian's own **Settings → Appearance → Themes → Check for updates** does, and listed in their own **Theme updates** section with **Update** or **Update all themes**. Updating downloads the new `theme.css` and `manifest.json` first and only then replaces them (the old files are put back if writing fails); the theme in use is applied again at once. **Ignore this version**, **Snooze** and **Wait before offering an update** work for themes as they do for plugins. A theme that needs a newer Obsidian than yours is listed with the version it needs; if an older release of it still supports your Obsidian (the theme's `versions.json`), that one is offered instead, as Obsidian does. Turn it off with **Check themes too**.
 - **What each plugin can do.** The **Show what each plugin can do** command lists every installed plugin with what its code can do (web requests, files outside the vault, other programs, text run as code, clipboard and other apps) and since which version. Filter by one capability, or save the table as a note. See **What each plugin can do** below.
+- **Weekly summary in your daily note.** Off by default. Once a week it adds a short list of your installed plugins that had a new release to today's daily note (the core daily notes plugin): "4 of your plugins had a new release since 2026-12-06", with the date of each and the version waiting for you. It only adds to a note that already exists, below what you wrote, and never creates one. Nothing extra is requested: the dates come from the directory file Update Radar already reads.
 - **Plugin health.** Flags plugins that were **removed from the directory** (with the reason), have had **no release in two or more years**, or are **not from the directory** (installed by hand or with BRAT). Next to a "No release in 2+ years" flag there is a "How to tell" link to [How to tell if an Obsidian plugin is abandoned](https://perezamadorluisenrique-gif.github.io/plugin-inspector/abandoned/). Check a whole plugin list in the browser: [Plugin Inspector](https://perezamadorluisenrique-gif.github.io/plugin-inspector/abandoned/#check).
 
 ## Network use
@@ -73,6 +74,7 @@ The same caution applies: these are hints from reading the code, never a verdict
 | Install an earlier version of a plugin | Choose a plugin, then one of its previous releases, and install it. |
 | Snooze updates of a plugin | Choose a plugin, then how long (1, 7, 30 or 90 days) to hide its updates. |
 | Show what each plugin can do | Opens the table of installed plugins by capability, with "since version" and **Save as note**. |
+| Add this week's plugin summary to today's note | Adds the weekly summary to today's daily note now, even with the setting off. Needs the note to exist. |
 
 ## Settings
 
@@ -87,6 +89,7 @@ The same caution applies: these are hints from reading the code, never a verdict
 | Look at what an update changes before offering it | on | Reads the new files as text and shows, under each update, what it starts doing that the installed version does not. See **What an update changes** below. |
 | Ask before installing an update that gains capabilities | on | Update and Update all list the new capabilities and ask first. |
 | Keep track of what each plugin can do | on | Reads installed plugins' `main.js` in the background (no network) for **Show what each plugin can do**. |
+| Weekly summary in your daily note | off | See above. Written at most once a week, at a check, and only into today's note when it exists. |
 | Check themes too | on | Also checks the community themes installed in the vault. Nothing is requested for themes when none is installed. |
 | Show Pro tips | on | A one-line tip about Update Radar Pro in two places (see **Pro** below). Off hides them for good. |
 

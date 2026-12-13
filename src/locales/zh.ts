@@ -230,6 +230,21 @@ const zh: Messages = {
   'capl.clipboard-and-external': "使用剪贴板或打开其他应用",
   'setting.trackCaps.name': "跟踪每个插件能做什么",
   'setting.trackCaps.desc': "在后台以文本方式读取每个已安装插件的 main.js，并记住它从哪个版本开始发出网络请求、访问库之外的文件或启动程序。不会下载、发送或运行任何内容。",
+  // Weekly summary in the daily note
+  'digest.heading': "Update Radar：本周",
+  'digest.summary': "自 {since} 起，你有 {count} 个插件发布了新版本：",
+  'digest.line': "- {name}：{date} 发布",
+  'digest.lineReady': "- {name}：{date} 发布，可更新到 {version}",
+  'digest.more': "……另有 {count} 个。",
+  'digest.waiting': "等待安装的更新：{count} 个。",
+  'command.digest': "把本周插件摘要添加到今天的笔记",
+  'setting.digest.name': "在日记中加入每周摘要",
+  'setting.digest.desc': "每周一次，把发布了新版本的插件的简短列表添加到今天的日记（核心“日记”插件）。只会追加到已存在的笔记，绝不新建笔记。在你开启之前保持关闭。",
+  'digest.notice.added': "已把每周摘要添加到 {note}。",
+  'digest.notice.none': "本周你的插件都没有发布新版本。",
+  'digest.notice.noNote': "今天的日记还不存在。请先创建，然后重试。",
+  'digest.notice.noPlugin': "请先开启核心“日记”插件才能使用。",
+  'digest.notice.failed': "无法写入摘要：{reason}",
 };
 
 export default zh;

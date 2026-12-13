@@ -234,6 +234,21 @@ const es: Messages = {
   'capl.clipboard-and-external': "Usa el portapapeles o abre otras apps",
   'setting.trackCaps.name': "Seguir qué puede hacer cada plugin",
   'setting.trackCaps.desc': "Lee como texto el main.js de cada plugin instalado, en segundo plano, y recuerda desde qué versión hace peticiones web, toca archivos fuera del vault o inicia programas. No se descarga ni se envía nada, y no se ejecuta nada.",
+  // Weekly summary in the daily note
+  'digest.heading': "Update Radar: esta semana",
+  'digest.summary': "{count} de tus plugins tuvieron una versión nueva desde el {since}:",
+  'digest.line': "- {name}: publicado el {date}",
+  'digest.lineReady': "- {name}: publicado el {date}, la actualización a {version} está lista",
+  'digest.more': "...y {count} más.",
+  'digest.waiting': "Actualizaciones pendientes de instalar: {count}.",
+  'command.digest': "Añadir el resumen semanal de plugins a la nota de hoy",
+  'setting.digest.name': "Resumen semanal en tu nota diaria",
+  'setting.digest.desc': "Una vez por semana, añade a la nota diaria de hoy (el plugin básico Notas diarias) una lista corta de tus plugins que tuvieron una versión nueva. Solo añade a una nota que ya existe y nunca crea ninguna. Desactivado hasta que lo actives.",
+  'digest.notice.added': "Resumen semanal añadido a {note}.",
+  'digest.notice.none': "Ninguno de tus plugins tuvo una versión nueva esta semana.",
+  'digest.notice.noNote': "La nota diaria de hoy aún no existe. Créala e inténtalo de nuevo.",
+  'digest.notice.noPlugin': "Activa el plugin básico Notas diarias para usar esto.",
+  'digest.notice.failed': "No se pudo escribir el resumen: {reason}",
 };
 
 export default es;

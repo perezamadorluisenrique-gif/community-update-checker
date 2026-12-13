@@ -234,6 +234,21 @@ const de: Messages = {
   'capl.clipboard-and-external': "Nutzt die Zwischenablage oder öffnet andere Apps",
   'setting.trackCaps.name': "Verfolgen, was jedes Plugin kann",
   'setting.trackCaps.desc': "Liest die main.js jedes installierten Plugins im Hintergrund als Text und merkt sich, seit welcher Version es Webanfragen sendet, Dateien außerhalb des Vaults nutzt oder Programme startet. Nichts wird heruntergeladen, gesendet oder ausgeführt.",
+  // Weekly summary in the daily note
+  'digest.heading': "Update Radar: diese Woche",
+  'digest.summary': "{count} deiner Plugins haben seit {since} eine neue Version:",
+  'digest.line': "- {name}: veröffentlicht am {date}",
+  'digest.lineReady': "- {name}: veröffentlicht am {date}, das Update auf {version} ist bereit",
+  'digest.more': "...und {count} weitere.",
+  'digest.waiting': "Auf die Installation wartende Updates: {count}.",
+  'command.digest': "Wochenübersicht der Plugins zur heutigen Notiz hinzufügen",
+  'setting.digest.name': "Wochenübersicht in deiner Tagesnotiz",
+  'setting.digest.desc': "Fügt einmal pro Woche eine kurze Liste deiner Plugins mit neuer Version zur heutigen Tagesnotiz hinzu (Kern-Plugin Tagesnotizen). Es ergänzt nur eine bereits vorhandene Notiz und legt nie eine an. Aus, bis du es einschaltest.",
+  'digest.notice.added': "Wochenübersicht zu {note} hinzugefügt.",
+  'digest.notice.none': "Keines deiner Plugins hatte diese Woche eine neue Version.",
+  'digest.notice.noNote': "Die heutige Tagesnotiz existiert noch nicht. Lege sie an und versuche es erneut.",
+  'digest.notice.noPlugin': "Aktiviere das Kern-Plugin Tagesnotizen, um das zu nutzen.",
+  'digest.notice.failed': "Die Übersicht konnte nicht geschrieben werden: {reason}",
 };
 
 export default de;

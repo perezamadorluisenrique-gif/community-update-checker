@@ -231,6 +231,21 @@ const ko: Messages = {
   'capl.clipboard-and-external': "클립보드를 사용하거나 다른 앱을 엶",
   'setting.trackCaps.name': "각 플러그인이 할 수 있는 일 추적",
   'setting.trackCaps.desc': "설치된 각 플러그인의 main.js를 백그라운드에서 텍스트로 읽고, 어느 버전부터 웹 요청을 보내거나 보관함 밖 파일을 다루거나 프로그램을 실행하는지 기억합니다. 아무것도 다운로드·전송·실행하지 않습니다.",
+  // Weekly summary in the daily note
+  'digest.heading': "Update Radar: 이번 주",
+  'digest.summary': "{since} 이후 플러그인 {count}개에 새 버전이 나왔습니다:",
+  'digest.line': "- {name}: {date} 출시",
+  'digest.lineReady': "- {name}: {date} 출시, {version}(으)로 업데이트할 수 있습니다",
+  'digest.more': "...외 {count}개.",
+  'digest.waiting': "설치를 기다리는 업데이트: {count}개.",
+  'command.digest': "이번 주 플러그인 요약을 오늘 노트에 추가",
+  'setting.digest.name': "데일리 노트에 주간 요약 넣기",
+  'setting.digest.desc': "일주일에 한 번, 새 버전이 나온 플러그인의 짧은 목록을 오늘의 데일리 노트(코어 '데일리 노트' 플러그인)에 추가합니다. 이미 있는 노트에만 추가하며 노트를 새로 만들지 않습니다. 직접 켜기 전까지는 꺼져 있습니다.",
+  'digest.notice.added': "주간 요약을 {note}에 추가했습니다.",
+  'digest.notice.none': "이번 주에 새 버전이 나온 플러그인이 없습니다.",
+  'digest.notice.noNote': "오늘의 데일리 노트가 아직 없습니다. 만든 뒤 다시 시도하세요.",
+  'digest.notice.noPlugin': "이 기능을 쓰려면 코어 '데일리 노트' 플러그인을 켜세요.",
+  'digest.notice.failed': "요약을 쓰지 못했습니다: {reason}",
 };
 
 export default ko;
