@@ -230,6 +230,13 @@ const zh: Messages = {
   'capl.clipboard-and-external': "使用剪贴板或打开其他应用",
   'setting.trackCaps.name': "跟踪每个插件能做什么",
   'setting.trackCaps.desc': "在后台以文本方式读取每个已安装插件的 main.js，并记住它从哪个版本开始发出网络请求、访问库之外的文件或启动程序。不会下载、发送或运行任何内容。",
+  'command.weeklySummary': "插入本周插件摘要",
+  'setting.weeklySummary.name': "在每日笔记中加入每周摘要",
+  'setting.weeklySummary.desc': "每周一次，在今天的每日笔记末尾添加过去 7 天内有变化的插件的简短列表。只会编辑已存在的每日笔记，不会新建。默认关闭。命令“插入本周插件摘要”可随时在光标处执行同样的操作。",
+  'digest.heading': "Update Radar：最近 7 天的插件变化",
+  'digest.summary': "最近 7 天有变化的插件：{count}",
+  'digest.added': "新",
+  'notice.noWeeklyChanges': "最近 7 天没有插件发生变化。",
 };
 
 export default zh;

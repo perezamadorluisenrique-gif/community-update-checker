@@ -234,6 +234,13 @@ const fr: Messages = {
   'capl.clipboard-and-external': "Utilise le presse-papiers ou ouvre d'autres apps",
   'setting.trackCaps.name': "Suivre ce que chaque plugin peut faire",
   'setting.trackCaps.desc': "Lit comme texte le main.js de chaque plugin installé, en arrière-plan, et retient depuis quelle version il fait des requêtes web, touche des fichiers hors du coffre ou lance des programmes. Rien n'est téléchargé, envoyé ni exécuté.",
+  'command.weeklySummary': "Insérer le résumé hebdomadaire des plugins",
+  'setting.weeklySummary.name': "Résumé hebdomadaire dans la note quotidienne",
+  'setting.weeklySummary.desc': "Une fois par semaine, ajoute à la fin de la note quotidienne du jour une courte liste des plugins qui ont changé ces 7 derniers jours. Seule une note quotidienne existante est modifiée ; aucune n’est créée. Désactivé par défaut. La commande « Insérer le résumé hebdomadaire des plugins » fait la même chose au curseur, quand vous voulez.",
+  'digest.heading': "Update Radar : changements de plugins, 7 derniers jours",
+  'digest.summary': "Plugins modifiés ces 7 derniers jours : {count}",
+  'digest.added': "nouveau",
+  'notice.noWeeklyChanges': "Aucun plugin n’a changé ces 7 derniers jours.",
 };
 
 export default fr;

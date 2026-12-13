@@ -234,6 +234,13 @@ const de: Messages = {
   'capl.clipboard-and-external': "Nutzt die Zwischenablage oder öffnet andere Apps",
   'setting.trackCaps.name': "Verfolgen, was jedes Plugin kann",
   'setting.trackCaps.desc': "Liest die main.js jedes installierten Plugins im Hintergrund als Text und merkt sich, seit welcher Version es Webanfragen sendet, Dateien außerhalb des Vaults nutzt oder Programme startet. Nichts wird heruntergeladen, gesendet oder ausgeführt.",
+  'command.weeklySummary': "Wöchentliche Plugin-Übersicht einfügen",
+  'setting.weeklySummary.name': "Wochenübersicht in der Tagesnotiz",
+  'setting.weeklySummary.desc': "Fügt einmal pro Woche am Ende der heutigen Tagesnotiz eine kurze Liste der Plugins hinzu, die sich in den letzten 7 Tagen geändert haben. Es wird nur eine vorhandene Tagesnotiz bearbeitet, keine wird angelegt. Standardmäßig aus. Der Befehl „Wöchentliche Plugin-Übersicht einfügen“ macht dasselbe an der Cursorposition, wann immer du möchtest.",
+  'digest.heading': "Update Radar: Plugin-Änderungen der letzten 7 Tage",
+  'digest.summary': "Plugins, die sich in den letzten 7 Tagen geändert haben: {count}",
+  'digest.added': "neu",
+  'notice.noWeeklyChanges': "Kein Plugin hat sich in den letzten 7 Tagen geändert.",
 };
 
 export default de;

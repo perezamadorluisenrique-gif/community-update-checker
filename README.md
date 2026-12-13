@@ -30,6 +30,7 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 - **Compatibility.** An update that needs a newer Obsidian than yours is listed apart, with the version it needs, and is never offered.
 - **Theme updates.** Community themes installed in the vault are checked too, the same way Obsidian's own **Settings → Appearance → Themes → Check for updates** does, and listed in their own **Theme updates** section with **Update** or **Update all themes**. Updating downloads the new `theme.css` and `manifest.json` first and only then replaces them (the old files are put back if writing fails); the theme in use is applied again at once. **Ignore this version**, **Snooze** and **Wait before offering an update** work for themes as they do for plugins. A theme that needs a newer Obsidian than yours is listed with the version it needs; if an older release of it still supports your Obsidian (the theme's `versions.json`), that one is offered instead, as Obsidian does. Turn it off with **Check themes too**.
 - **What each plugin can do.** The **Show what each plugin can do** command lists every installed plugin with what its code can do (web requests, files outside the vault, other programs, text run as code, clipboard and other apps) and since which version. Filter by one capability, or save the table as a note. See **What each plugin can do** below.
+- **Weekly summary.** The **Insert this week's plugin summary** command lists the plugins that changed version in the last 7 days. An optional setting adds the same list to your daily note once a week (off by default; it never creates a note).
 - **Plugin health.** Flags plugins that were **removed from the directory** (with the reason), have had **no release in two or more years**, or are **not from the directory** (installed by hand or with BRAT). Next to a "No release in 2+ years" flag there is a "How to tell" link to [How to tell if an Obsidian plugin is abandoned](https://perezamadorluisenrique-gif.github.io/plugin-inspector/abandoned/). Check a whole plugin list in the browser: [Plugin Inspector](https://perezamadorluisenrique-gif.github.io/plugin-inspector/abandoned/#check).
 
 ## Network use
@@ -72,6 +73,7 @@ The same caution applies: these are hints from reading the code, never a verdict
 | Update all themes | Installs every theme update that is available and compatible. |
 | Install an earlier version of a plugin | Choose a plugin, then one of its previous releases, and install it. |
 | Snooze updates of a plugin | Choose a plugin, then how long (1, 7, 30 or 90 days) to hide its updates. |
+| Insert this week's plugin summary | Puts the list of plugins that changed in the last 7 days at the cursor. |
 | Show what each plugin can do | Opens the table of installed plugins by capability, with "since version" and **Save as note**. |
 
 ## Settings
@@ -85,6 +87,7 @@ The same caution applies: these are hints from reading the code, never a verdict
 | Include pre-releases when installing an earlier version | off | Also lists pre-releases. Drafts are never listed. |
 | Show more plugins by the author | on | Lists, closed, the author's other plugins you have not installed at the bottom of the update view. See **More plugins by Siulved54** below. |
 | Look at what an update changes before offering it | on | Reads the new files as text and shows, under each update, what it starts doing that the installed version does not. See **What an update changes** below. |
+| Weekly summary in the daily note | off | Once a week, adds the plugins that changed in the last 7 days to the end of today's daily note, if it exists. |
 | Ask before installing an update that gains capabilities | on | Update and Update all list the new capabilities and ask first. |
 | Keep track of what each plugin can do | on | Reads installed plugins' `main.js` in the background (no network) for **Show what each plugin can do**. |
 | Check themes too | on | Also checks the community themes installed in the vault. Nothing is requested for themes when none is installed. |
