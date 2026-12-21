@@ -4,6 +4,15 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.16.0
+
+- New: **who publishes it.** Update Radar now remembers the GitHub account and the author name behind each installed plugin's directory entry and, for 90 days, lists in **Plugin health** when the account changed (**Moved**, or **Changed hands** when the author name changed too), when the entry moved to an archive account (**Moved to an archive**) and when such a plugin is looked after again (**Maintained again**), with both repositories as links. An update of a plugin whose entry changed hands lately says so on its row and in the confirmation that appears when it gains capabilities. It uses the plugin list Update Radar already reads, with no new request, and the first reading of a plugin raises nothing. Facts, not a verdict. Translated into all nine languages.
+- New: every row links **Obsidian's scorecard**, the plugin's page in Obsidian's community directory.
+- New: the Extension API has `ownerChanges()` (API 1.3, `apiMinor: 3`).
+- Changed: **Wait before offering an update** starts at 1 day on a new install (Obsidian reviews each release and withdraws those that fail within 24 hours). Saved settings, 0 included, are not touched.
+- Changed: just before an update is installed, Update Radar looks at the directory's removed list again and does not install a plugin that was removed since the last check (the list is read again only when the copy is more than a day old).
+- README: the top says what Update Radar does in three verbs and what Obsidian already does.
+
 ## 0.15.0
 
 - New: **Undo an update in one click.** After updating a plugin, the notice has a **Go back to** button that puts back the version you had; for 30 days, while that update is installed, the list shows it under **Updated recently** with the same button. It downloads that version from the plugin's GitHub release, like **Install an earlier version**. Translated into all nine languages.

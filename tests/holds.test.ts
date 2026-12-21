@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { DAY_MS, MAX_SNOOZE_DAYS, nextSeen, parseMinAgeDays, parseSeen, parseSnoozed, pruneSnoozed } from '../src/holds.ts';
+import { DAY_MS, MAX_SNOOZE_DAYS, initialMinAgeDays, nextSeen, parseMinAgeDays, parseSeen, parseSnoozed, pruneSnoozed } from '../src/holds.ts';
 
 const NOW = Date.UTC(2026, 9, 2);
 
@@ -39,4 +39,14 @@ test('nextSeen drops plugins with nothing newer and keeps the entry when a check
   const seen = { updated: { version: '1.1.0', at: 100 }, offline: { version: '1.1.0', at: 100 } };
   const next = nextSeen(seen, new Map<string, string | null>([['offline', null], ['fresh', null]]), NOW);
   assert.deepEqual(next, { offline: { version: '1.1.0', at: 100 } });
+});
+
+test('a new install waits one day; settings that were saved keep their value, 0 included', () => {
+  assert.equal(initialMinAgeDays(null), 1);
+  assert.equal(initialMinAgeDays(undefined), 1);
+  assert.equal(initialMinAgeDays({}), 1);
+  assert.equal(initialMinAgeDays({ minAgeDays: 0, everyHours: 6 }), 0);
+  assert.equal(initialMinAgeDays({ minAgeDays: 7 }), 7);
+  assert.equal(initialMinAgeDays({ minAgeDays: 99 }), 0, 'a value that is not offered means off, as before');
+  assert.equal(initialMinAgeDays({ everyHours: 6 }), 0, 'saved by a version older than the setting: unchanged');
 });

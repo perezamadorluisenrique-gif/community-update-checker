@@ -18,6 +18,7 @@ const host = (over: Partial<ApiHost> = {}): ApiHost => ({
   busy: () => false,
   refresh: () => {},
   inspection: () => null,
+  owners: () => [],
   ...over,
 });
 
@@ -161,7 +162,7 @@ test('api.install is version 1.1, goes to the host and never throws', async () =
   const { ext } = setup();
   const asked: string[] = [];
   const api = ext.api(host({ install: async (id, v) => (asked.push(`${id}@${v}`), id === 'boom' ? Promise.reject(new Error('no disk')) : { ok: true }) }));
-  assert.equal(API_MINOR, 2);
+  assert.equal(API_MINOR, 3);
   assert.equal(api.apiMinor, API_MINOR);
   assert.deepEqual(await api.install('a', '1.2.3'), { ok: true });
   assert.deepEqual(await api.install('boom', '1.0.0'), { ok: false, error: 'no disk' });
@@ -189,4 +190,16 @@ test('getInspection hands out a copy, and null when nothing is known or the API 
   assert.equal(api.getInspection('p', '9'), null);
   ext.close();
   assert.equal(api.getInspection('p', '2.0.0'), null);
+});
+
+test('ownerChanges hands out frozen copies, and nothing once the API is closed', () => {
+  const { ext } = setup();
+  const change = { id: 'p', kind: 'handed' as const, fromRepo: 'a/p', toRepo: 'b/p', fromAuthor: 'A', toAuthor: 'B', at: 5 };
+  const api = ext.api(host({ owners: () => [change] }));
+  const got = api.ownerChanges();
+  assert.deepEqual(got, [change]);
+  assert.notEqual(got[0], change);
+  assert.ok(Object.isFrozen(got[0]));
+  ext.close();
+  assert.deepEqual(api.ownerChanges(), []);
 });

@@ -264,6 +264,8 @@ export interface ConfirmItem {
   plugin: string;
   version: string;
   lines: string[];
+  /** Said above the lines when the plugin's directory entry changed hands lately; '' for nothing. */
+  note?: string;
 }
 
 /**
@@ -301,6 +303,7 @@ export class CapabilityConfirmModal extends Modal {
     this.setTitle(t('confirm.title'));
     if (this.total > this.items.length) this.contentEl.createEl('p', { text: t('confirm.bulk', { count: this.items.length, total: this.total }) });
     for (const item of this.items) {
+      if (item.note) this.contentEl.createEl('p', { cls: 'puc-owner-warn', text: item.note });
       this.contentEl.createEl('p', { text: t('confirm.body', { plugin: item.plugin, version: item.version }) });
       const list = this.contentEl.createEl('ul', { cls: 'puc-gains' });
       for (const line of item.lines) list.createEl('li', { text: line });

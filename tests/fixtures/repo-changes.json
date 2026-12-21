@@ -1,0 +1,391 @@
+{
+ "source": "community-update-checker tests: real directory changes picked from the top 500 by downloads (obsidianmd/obsidian-releases, community-plugins.json history, 2023-09 to 2026-12)",
+ "handed": [
+  {
+   "id": "obsidian-collapse-all-plugin",
+   "from": "OfficerHalf/obsidian-collapse-all",
+   "to": "nathonius/obsidian-collapse-all",
+   "authorFrom": "OfficerHalf",
+   "authorTo": "Nathonius",
+   "ownerChanged": true,
+   "rankByDownloads": 288
+  },
+  {
+   "id": "ics",
+   "from": "muness/obsidian-ics",
+   "to": "cloud-atlas-ai/obsidian-ics",
+   "authorFrom": "muness",
+   "authorTo": "Cloud Atlas",
+   "ownerChanged": true,
+   "rankByDownloads": 445
+  },
+  {
+   "id": "univer",
+   "from": "karlsbeard/obsidian-univer",
+   "to": "dream-num/obsidian-univer",
+   "authorFrom": "Karl GJSSS",
+   "authorTo": "DreamNum",
+   "ownerChanged": true,
+   "rankByDownloads": 460
+  },
+  {
+   "id": "canvas-css-class",
+   "from": "Lisandra-dev/obsidian-canvas-css-class",
+   "to": "Mara-Li/obsidian-canvas-css-class",
+   "authorFrom": "Lisandra-dev",
+   "authorTo": "Mara-Li",
+   "ownerChanged": true,
+   "rankByDownloads": 464
+  },
+  {
+   "id": "fileorganizer2000",
+   "from": "different-ai/note-companion",
+   "to": "Nexus-JPF/note-companion",
+   "authorFrom": "Benjamin Ashgan Shafii",
+   "authorTo": "Jean-Philippe Fong",
+   "ownerChanged": true,
+   "rankByDownloads": 375
+  },
+  {
+   "id": "breadcrumbs",
+   "from": "SkepticMystic/breadcrumbs",
+   "to": "michaelpporter/breadcrumbs",
+   "authorFrom": "SkepticMystic",
+   "authorTo": "Michael Porter",
+   "ownerChanged": true,
+   "rankByDownloads": 63
+  },
+  {
+   "id": "smart-second-brain",
+   "from": "your-papa/obsidian-Smart2Brain",
+   "to": "s2b-dev/smart-second-brain",
+   "authorFrom": "your-papa",
+   "authorTo": "S2B Devs",
+   "ownerChanged": true,
+   "rankByDownloads": 229
+  }
+ ],
+ "archive": [
+  {
+   "id": "nldates-obsidian",
+   "from": "obsidian-community/nldates",
+   "to": "community-archive/nldates",
+   "authorFrom": "Obsidian Community Archive",
+   "authorTo": "Obsidian Community Archive",
+   "ownerChanged": true,
+   "rankByDownloads": 52
+  },
+  {
+   "id": "obsidian-style-settings",
+   "from": "obsidian-community/obsidian-style-settings",
+   "to": "community-archive/obsidian-style-settings",
+   "authorFrom": "Obsidian Community Archive",
+   "authorTo": "Obsidian Community Archive",
+   "ownerChanged": true,
+   "rankByDownloads": 11
+  },
+  {
+   "id": "obsidian-kanban",
+   "from": "obsidian-community/obsidian-kanban",
+   "to": "community-archive/obsidian-kanban",
+   "authorFrom": "Obsidian Community Archive",
+   "authorTo": "Obsidian Community Archive",
+   "ownerChanged": true,
+   "rankByDownloads": 12
+  },
+  {
+   "id": "obsidian-image-toolkit",
+   "from": "obsidian-community/obsidian-image-toolkit",
+   "to": "community-archive/obsidian-image-toolkit",
+   "authorFrom": "Obsidian Community Archive",
+   "authorTo": "Obsidian Community Archive",
+   "ownerChanged": true,
+   "rankByDownloads": 155
+  },
+  {
+   "id": "obsidian-zotero-desktop-connector",
+   "from": "obsidian-community/obsidian-zotero-integration",
+   "to": "community-archive/obsidian-zotero-integration",
+   "authorFrom": "Obsidian Community Archive",
+   "authorTo": "Obsidian Community Archive",
+   "ownerChanged": true,
+   "rankByDownloads": 41
+  },
+  {
+   "id": "obsidian-pandoc-reference-list",
+   "from": "obsidian-community/obsidian-pandoc-reference-list",
+   "to": "community-archive/obsidian-pandoc-reference-list",
+   "authorFrom": "Obsidian Community Archive",
+   "authorTo": "Obsidian Community Archive",
+   "ownerChanged": true,
+   "rankByDownloads": 216
+  }
+ ],
+ "sameAuthor": [
+  {
+   "id": "obsidian-mkdocs-publisher",
+   "from": "ObsidianPublisher/obsidian-github-publisher",
+   "to": "Enveloppe/obsidian-enveloppe",
+   "authorFrom": "Mara-Li",
+   "authorTo": "Mara-Li",
+   "ownerChanged": true,
+   "rankByDownloads": 245
+  },
+  {
+   "id": "obsidian-git",
+   "from": "denolehov/obsidian-git",
+   "to": "Vinzent03/obsidian-git",
+   "authorFrom": "Vinzent, (Denis Olehov)",
+   "authorTo": "Vinzent, (Denis Olehov)",
+   "ownerChanged": true,
+   "rankByDownloads": 6
+  },
+  {
+   "id": "tldraw",
+   "from": "holxsam/tldraw-in-obsidian",
+   "to": "szamsolo/tldraw-in-obsidian",
+   "authorFrom": "Sam Alhaqab",
+   "authorTo": "Sam Alhaqab",
+   "ownerChanged": true,
+   "rankByDownloads": 189
+  },
+  {
+   "id": "workspaces-plus",
+   "from": "nothingislost/obsidian-workspaces-plus",
+   "to": "jsmorabito/obsidian-workspaces-plus",
+   "authorFrom": "NothingIsLost",
+   "authorTo": "NothingIsLost",
+   "ownerChanged": true,
+   "rankByDownloads": 186
+  },
+  {
+   "id": "theme-picker",
+   "from": "kenset/obsidian-theme-picker",
+   "to": "trey-sedate/obsidian-theme-picker",
+   "authorFrom": "kenset",
+   "authorTo": "kenset",
+   "ownerChanged": true,
+   "rankByDownloads": 393
+  },
+  {
+   "id": "obsidian-image-toolkit",
+   "from": "sissilab/obsidian-image-toolkit",
+   "to": "obsidian-community/obsidian-image-toolkit",
+   "authorFrom": "sissilab",
+   "authorTo": "sissilab",
+   "ownerChanged": true,
+   "rankByDownloads": 155
+  },
+  {
+   "id": "obsidian-file-cleaner",
+   "from": "Johnson0907/obsidian-file-cleaner",
+   "to": "johnsonhong997/obsidian-file-cleaner",
+   "authorFrom": "Johnson0907",
+   "authorTo": "Johnson0907",
+   "ownerChanged": true,
+   "rankByDownloads": 498
+  },
+  {
+   "id": "OA-file-hider",
+   "from": "Oliver-Akins/file-hider",
+   "to": "Eldritch-Oliver/file-hider",
+   "authorFrom": "Oliver Akins",
+   "authorTo": "Oliver Akins",
+   "ownerChanged": true,
+   "rankByDownloads": 326
+  },
+  {
+   "id": "editing-toolbar",
+   "from": "cumany/obsidian-editing-toolbar",
+   "to": "PKM-er/obsidian-editing-toolbar",
+   "authorFrom": "Cuman",
+   "authorTo": "Cuman",
+   "ownerChanged": true,
+   "rankByDownloads": 16
+  },
+  {
+   "id": "floating-toc",
+   "from": "cumany/obsidian-floating-toc-plugin",
+   "to": "PKM-er/obsidian-floating-toc-plugin",
+   "authorFrom": "curtgrimes modified by Cuman",
+   "authorTo": "curtgrimes modified by Cuman",
+   "ownerChanged": true,
+   "rankByDownloads": 151
+  },
+  {
+   "id": "any-block",
+   "from": "LincZero/obsidian-any-block",
+   "to": "any-block/any-block",
+   "authorFrom": "LincZero",
+   "authorTo": "LincZero",
+   "ownerChanged": true,
+   "rankByDownloads": 196
+  },
+  {
+   "id": "lovely-mindmap",
+   "from": "xincan1949/lovely-mindmap",
+   "to": "shaunhurryup/lovely-mindmap",
+   "authorFrom": "shaun",
+   "authorTo": "shaun",
+   "ownerChanged": true,
+   "rankByDownloads": 488
+  },
+  {
+   "id": "local-backup",
+   "from": "cgcel/obsidian-local-backup",
+   "to": "velviagris/obsidian-local-backup",
+   "authorFrom": "GC Chen",
+   "authorTo": "GC Chen",
+   "ownerChanged": true,
+   "rankByDownloads": 203
+  },
+  {
+   "id": "recipe-view",
+   "from": "lachholden/obsidian-recipe-view",
+   "to": "lachsh/obsidian-recipe-view",
+   "authorFrom": "lachholden",
+   "authorTo": "lachholden",
+   "ownerChanged": true,
+   "rankByDownloads": 285
+  },
+  {
+   "id": "multi-properties",
+   "from": "fez-github/obsidian-multi-properties",
+   "to": "technohiker/obsidian-multi-properties",
+   "authorFrom": "fez-github",
+   "authorTo": "fez-github",
+   "ownerChanged": true,
+   "rankByDownloads": 160
+  },
+  {
+   "id": "habit-tracker-21",
+   "from": "zoreet/habit-tracker",
+   "to": "zincplusplus/habit-tracker",
+   "authorFrom": "zoreet",
+   "authorTo": "zoreet",
+   "ownerChanged": true,
+   "rankByDownloads": 424
+  },
+  {
+   "id": "obsidian-task-progress-bar",
+   "from": "Quorafind/Obsidian-Task-Genius",
+   "to": "taskgenius/taskgenius-plugin",
+   "authorFrom": "Boninall",
+   "authorTo": "Boninall",
+   "ownerChanged": true,
+   "rankByDownloads": 126
+  },
+  {
+   "id": "ics",
+   "from": "cloud-atlas-ai/obsidian-ics",
+   "to": "open-horizon-labs/obsidian-ics",
+   "authorFrom": "Cloud Atlas",
+   "authorTo": "Cloud Atlas",
+   "ownerChanged": true,
+   "rankByDownloads": 445
+  },
+  {
+   "id": "tldraw",
+   "from": "tldraw-in-obsidian/tldraw-in-obsidian",
+   "to": "tldraw/obsidian-plugin",
+   "authorFrom": "Jonathan Mendez, Sam Alhaqab",
+   "authorTo": "Jonathan Mendez, Sam Alhaqab",
+   "ownerChanged": true,
+   "rankByDownloads": 189
+  },
+  {
+   "id": "obsidian-style-settings",
+   "from": "mgmeyers/obsidian-style-settings",
+   "to": "obsidian-community/obsidian-style-settings",
+   "authorFrom": "mgmeyers",
+   "authorTo": "mgmeyers",
+   "ownerChanged": true,
+   "rankByDownloads": 11
+  }
+ ],
+ "coauthor": [
+  {
+   "id": "tldraw",
+   "from": "holxsam/tldraw-in-obsidian",
+   "to": "szamsolo/tldraw-in-obsidian",
+   "authorFrom": "Sam Alhaqab",
+   "authorTo": "Sam Alhaqab",
+   "ownerChanged": true,
+   "rankByDownloads": 189
+  },
+  {
+   "id": "task-list-kanban",
+   "from": "chrskerr/task-list-kanban",
+   "to": "erikars/task-list-kanban",
+   "authorFrom": "Chris Kerr",
+   "authorTo": "Chris Kerr, Erika Rice Scherpelz",
+   "ownerChanged": true,
+   "rankByDownloads": 340
+  },
+  {
+   "id": "obsidian-custom-attachment-location",
+   "from": "RainCat1998/obsidian-custom-attachment-location",
+   "to": "mnaoumov/obsidian-custom-attachment-location",
+   "authorFrom": "RainCat1998",
+   "authorTo": "mnaoumov (created by RainCat1998)",
+   "ownerChanged": true,
+   "rankByDownloads": 145
+  },
+  {
+   "id": "tldraw",
+   "from": "szamsolo/tldraw-in-obsidian",
+   "to": "tldraw-in-obsidian/tldraw-in-obsidian",
+   "authorFrom": "Sam Alhaqab",
+   "authorTo": "Jonathan Mendez, Sam Alhaqab",
+   "ownerChanged": true,
+   "rankByDownloads": 189
+  }
+ ],
+ "rename": [
+  {
+   "id": "remotely-secure",
+   "from": "sboesen/remotely-secure",
+   "to": "sboesen/remotely-sync",
+   "authorFrom": "sboesen",
+   "authorTo": "sboesen",
+   "ownerChanged": false,
+   "rankByDownloads": 258
+  },
+  {
+   "id": "obsidian-memos",
+   "from": "Quorafind/Obsidian-Memos",
+   "to": "Quorafind/Obsidian-Thino",
+   "authorFrom": "Boninall",
+   "authorTo": "Boninall",
+   "ownerChanged": false,
+   "rankByDownloads": 60
+  },
+  {
+   "id": "periodic-para",
+   "from": "quanru/obsidian-periodic-para",
+   "to": "quanru/obsidian-lifeos",
+   "authorFrom": "YiBing Lin",
+   "authorTo": "YiBing Lin",
+   "ownerChanged": false,
+   "rankByDownloads": 323
+  },
+  {
+   "id": "pexels-banner",
+   "from": "jparkerweb/pexels-banner",
+   "to": "jparkerweb/pixel-banner",
+   "authorFrom": "Justin Parker",
+   "authorTo": "Justin Parker",
+   "ownerChanged": false,
+   "rankByDownloads": 119
+  },
+  {
+   "id": "fast-text-color",
+   "from": "Superschnizel/obisdian-fast-text-color",
+   "to": "Superschnizel/obsidian-fast-text-color",
+   "authorFrom": "Leon Holtmeier",
+   "authorTo": "Leon Holtmeier",
+   "ownerChanged": false,
+   "rankByDownloads": 195
+  }
+ ]
+}

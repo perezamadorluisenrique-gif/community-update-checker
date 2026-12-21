@@ -14,6 +14,8 @@
 .puc-flag { padding: 0 var(--size-4-2); border-radius: var(--radius-s); font-size: var(--font-ui-smaller); background: var(--background-modifier-hover); }
 .puc-flag-removed { color: var(--text-error); }
 .puc-flag-stale { color: var(--text-warning); }
+.puc-flag-owner-handed, .puc-flag-owner-archived, .puc-owner-warn { color: var(--text-warning); }
+.puc-flag-owner-moved, .puc-flag-owner-maintained { color: var(--text-muted); }
 .puc-notes { margin-top: var(--size-4-1); }
 .puc-notes summary { cursor: pointer; color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .puc-version + .puc-version { margin-top: var(--size-4-3); }
