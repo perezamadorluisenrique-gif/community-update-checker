@@ -2,6 +2,8 @@
 
 Checks your installed community plugins and themes for updates in the background, shows what changed, lets you undo an update in one click, and tells you which plugins look abandoned. A successor to Plugin Update Tracker, which has not had a release in over a year.
 
+Everything here is free. An optional paid companion, [Update Radar Pro](https://perezamadorluisenrique-gif.github.io/pro/update-radar/?ref=readme-top) (one-time payment, 14-day free trial), adds a copy before every update, undo for a whole update session and a safe start after a broken update; see [Pro](#pro).
+
 ![The Plugin updates view listing four plugins with installed and available versions, release notes opened for one of them, and a plugin health section with a "No release in 2+ years" flag](https://raw.githubusercontent.com/perezamadorluisenrique-gif/community-update-checker/main/docs/update-view.png)
 
 For a plugin with no release in two years, or one the directory removed, the health section also lists up to three **active alternatives**: plugins of the directory that do a similar job and were released in the last year, any author. It is worked out on your computer from the directory files Update Radar already reads, with no extra request, and is a hint to look at, not a verdict.
