@@ -30,6 +30,17 @@ export function parseMinAgeDays(value: unknown): number {
   return typeof value === 'number' && (WAIT_DAYS as readonly number[]).includes(value) ? value : 0;
 }
 
+/** A new install waits one day before offering an update: Obsidian reviews each release and withdraws those that fail within 24 hours. */
+export const NEW_INSTALL_MIN_AGE_DAYS = 1;
+
+/**
+ * `minAgeDays` at load time. Only an install with nothing saved yet starts at one day; settings
+ * that were saved keep their value, 0 included, and a saved file with no such field stays off.
+ */
+export function initialMinAgeDays(data: unknown): number {
+  return isRecord(data) && Object.keys(data).length > 0 ? parseMinAgeDays(data.minAgeDays) : NEW_INSTALL_MIN_AGE_DAYS;
+}
+
 /** The snooze list from stored data: finite numbers only, capped at 366 days from `now`. */
 export function parseSnoozed(value: unknown, now: number): Record<string, number> {
   const out: Record<string, number> = {};

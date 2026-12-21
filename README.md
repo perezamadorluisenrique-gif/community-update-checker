@@ -4,6 +4,22 @@ Checks your installed community plugins and themes for updates in the background
 
 Everything here is free. An optional paid companion, [Update Radar Pro](https://perezamadorluisenrique-gif.github.io/pro/update-radar/?ref=readme-top) (one-time payment, 14-day free trial), adds a copy before every update, undo for a whole update session and a safe start after a broken update; see [Pro](#pro).
 
+**Three things, inside your vault, where the plugins are installed:**
+
+1. **See what changes.** Before an update: release notes, and what the new files start doing (web requests, files outside the vault, other programs).
+2. **Know who publishes it.** When the directory entry of a plugin you have installed moves to another account, the author name changes, or it moves to an archive account, Update Radar says so, with both addresses.
+3. **Go back.** One click puts back the version you had.
+
+Obsidian already reviews every release; this does not replace that. It adds what the app does not do on your side (state of the directory in December 2026; [The future of Obsidian plugins](https://obsidian.md/blog/future-of-plugins/), [Plugin security](https://obsidian.md/help/plugin-security) and [Community directory](https://obsidian.md/help/community-directory)):
+
+| Obsidian does | Update Radar adds |
+|---|---|
+| Reviews every release automatically; one that fails leaves the search within 24 hours. Every plugin has a Health and a Review page. | A link to that page on every row (**Obsidian's scorecard**). |
+| Updating is a manual click. | The comparison with the installed version, a warning if the entry changed hands lately, and an optional wait (one day on a new install). |
+| Does not warn about a change of owner. | **Who publishes it**: the account behind each installed plugin's directory entry, the author name, and the changes of either in the last 90 days. |
+| Installs the version the directory serves. | **Go back** to the version you had, or to any earlier release. |
+| Lists your plugins. | **What each plugin can do**, per installed version, kept on your computer. |
+
 ![The Plugin updates view listing four plugins with installed and available versions, release notes opened for one of them, and a plugin health section with a "No release in 2+ years" flag](https://raw.githubusercontent.com/perezamadorluisenrique-gif/community-update-checker/main/docs/update-view.png)
 
 For a plugin with no release in two years, or one the directory removed, the health section also lists up to three **active alternatives**: plugins of the directory that do a similar job and were released in the last year, any author. It is worked out on your computer from the directory files Update Radar already reads, with no extra request, and is a hint to look at, not a verdict.
@@ -34,6 +50,7 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 - **Theme updates.** Community themes installed in the vault are checked too, the same way Obsidian's own **Settings → Appearance → Themes → Check for updates** does, and listed in their own **Theme updates** section with **Update** or **Update all themes**. Updating downloads the new `theme.css` and `manifest.json` first and only then replaces them (the old files are put back if writing fails); the theme in use is applied again at once. **Ignore this version**, **Snooze** and **Wait before offering an update** work for themes as they do for plugins. A theme that needs a newer Obsidian than yours is listed with the version it needs; if an older release of it still supports your Obsidian (the theme's `versions.json`), that one is offered instead, as Obsidian does. Turn it off with **Check themes too**.
 - **What each plugin can do.** The **Show what each plugin can do** command lists every installed plugin with what its code can do (web requests, files outside the vault, other programs, text run as code, clipboard and other apps) and since which version. Filter by one capability, or save the table as a note. See **What each plugin can do** below.
 - **Weekly summary.** The **Insert this week's plugin summary** command lists the plugins that changed version in the last 7 days. An optional setting adds the same list to your daily note once a week (off by default; it never creates a note).
+- **Who publishes it.** Update Radar remembers, for each installed plugin from the directory, the GitHub account of its entry and the author name, and compares them at every directory read (no request of its own). For 90 days **Plugin health** lists what changed, with both repositories as links: **Moved** (another account, same author name), **Changed hands** (another account and another author name), **Moved to an archive** (an account with "archive" in its name, such as `community-archive`) and **Maintained again** (grey; a plugin that was moved to an archive and then left it or got a new release, with the account that maintains it). If a plugin whose entry changed hands has an update waiting, its row says so with the same facts, and the confirmation that appears when the update gains capabilities names it too. Update Radar learns of a change the first time it sees it after you install it; the first reading of each plugin only records it. The facts are the directory's: a changed author name can be a person who renamed their account, so this is a prompt to look at the two repositories, not a verdict. Every row also links **Obsidian's scorecard**, the plugin's page in Obsidian's own directory.
 - **Plugin health.** Flags plugins that were **removed from the directory** (with the reason), have had **no release in two or more years**, or are **not from the directory** (installed by hand or with BRAT). Next to a "No release in 2+ years" flag there is a "How to tell" link to [How to tell if an Obsidian plugin is abandoned](https://perezamadorluisenrique-gif.github.io/plugin-inspector/abandoned/). Check a whole plugin list in the browser: [Plugin Inspector](https://perezamadorluisenrique-gif.github.io/plugin-inspector/abandoned/#check).
 
 ## Network use
@@ -41,6 +58,7 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 **This plugin sends web requests, to GitHub only.** There is no analytics and no other service.
 
 - Once a day it reads three public files from `obsidianmd/obsidian-releases` (the plugin list, the removed list and the stats), the same ones Obsidian itself uses.
+- The author name of each entry comes from the same plugin list; it is kept next to the repository, in `data.json`, to notice changes. Just before **Update** installs something, the removed list is read again only if the copy from the last check is more than a day old, so a plugin the directory removed meanwhile is not installed.
 - For each installed plugin from the directory, it reads that plugin's latest `manifest.json` from its GitHub releases, like Obsidian's own update check.
 - When at least one community theme is installed (and **Check themes too** is on), it reads the theme list `community-css-themes.json` from `obsidianmd/obsidian-releases` once a day, and for each installed theme from that list its `manifest.json` from the theme's repository on `raw.githubusercontent.com` (and its `versions.json` when the latest version needs a newer Obsidian). Updating a theme downloads `theme.css` and `manifest.json` from the theme's GitHub release, or from the repository when there is no release, like Obsidian. Unlike Obsidian, it does not report theme downloads to `releases.obsidian.md`.
 - When an update is on offer and **Look at what an update changes before offering it** is on (the default), it downloads that plugin's new `main.js` and `manifest.json` from the same GitHub release the update would install, once per version (two requests, up to 20 MB), and reads the installed copies from your vault. The files are only read as text and compared; nothing is run. Turn the setting off and nothing extra is downloaded.
@@ -85,7 +103,7 @@ The same caution applies: these are hints from reading the code, never a verdict
 |---|---|---|
 | Check shortly after Obsidian starts | on | One check about 15 seconds after startup. |
 | Check every | 6 hours | While Obsidian stays open. 1, 3, 6, 12 or 24 hours, or never. |
-| Wait before offering an update | off | Days since Update Radar first saw the release: 1, 3, 7, 14 or 30. Off offers it at once. |
+| Wait before offering an update | 1 day on a new install; unchanged if you had saved a value, 0 included | Days since Update Radar first saw the release: 1, 3, 7, 14 or 30. Off offers it at once. Obsidian reviews every release and withdraws those that fail within 24 hours, so one day is a cheap margin. |
 | Show the update count in the status bar | on | Hidden at zero. Not shown on mobile. |
 | Include pre-releases when installing an earlier version | off | Also lists pre-releases. Drafts are never listed. |
 | Show more plugins by the author | on | Lists, closed, the author's other plugins you have not installed at the bottom of the update view. See **More plugins by Siulved54** below. |
@@ -98,7 +116,7 @@ The same caution applies: these are hints from reading the code, never a verdict
 
 ## Extension API
 
-Other plugins can build on Update Radar. Version 1 (1.2 since Update Radar 0.10.0, `apiMinor: 2`) is available as `app.plugins.getPlugin('update-radar').api`; a plugin that loads before Update Radar waits for the workspace event `update-radar:api-ready`, which carries the same object. The types are in [`src/api.ts`](src/api.ts), a file with no imports that can be copied as it is. `apiVersion` only goes up on a breaking change. The API sends nothing anywhere, and it does nothing until a plugin calls it.
+Other plugins can build on Update Radar. Version 1 (1.3 since Update Radar 0.16.0, `apiMinor: 3`) is available as `app.plugins.getPlugin('update-radar').api`; a plugin that loads before Update Radar waits for the workspace event `update-radar:api-ready`, which carries the same object. The types are in [`src/api.ts`](src/api.ts), a file with no imports that can be copied as it is. `apiVersion` only goes up on a breaking change. The API sends nothing anywhere, and it does nothing until a plugin calls it.
 
 | Call | What it does |
 |---|---|
@@ -111,6 +129,7 @@ Other plugins can build on Update Radar. Version 1 (1.2 since Update Radar 0.10.
 | `ignore(id, version)` | Skips exactly that version, like **Ignore this version**. |
 | `install(id, version)` | New in 1.1. Installs exactly that version of a directory plugin from its GitHub release, installed or not, and leaves it turned off. Update Radar always asks the user first, in its own window (plugin, version and repository), so nothing installs in silence; the answer is `{ ok, error? }` and it never throws. `beforeInstall` handlers run only for a plugin that is already installed. Check `typeof api.install === 'function'` to support 0.5.x. |
 | `getInspection(id, version)` | New in 1.2 (Update Radar 0.10.0, `apiMinor: 2`). What the pending update changes, from the inspection: `gained` and `lost` capabilities, `newHosts`, `manifest` changes, `sizeRatio`, `obfuscated`; or `null` when it was not inspected. Hints, not a verdict. Check `typeof api.getInspection === 'function'`. Since 0.11.0 hold providers are asked again once an inspection finishes. |
+| `ownerChanges()` | New in 1.3 (Update Radar 0.16.0, `apiMinor: 3`). The owner changes of installed plugins seen in the last 90 days, newest first: `id`, `kind` (`moved`, `handed`, `archived` or `maintained`), `fromRepo`, `toRepo`, `fromAuthor`, `toAuthor` and `at`. Facts from the directory, not a verdict; empty until the first check. Check `typeof api.ownerChanges === 'function'`. |
 | `busy()`, `refresh()` | Whether a check or install is running; redraw the list from the last check (no network). |
 
 Registering the same `id` again replaces the earlier registration. Everything an extension registered is dropped when Update Radar unloads, so register again on `update-radar:api-ready`.

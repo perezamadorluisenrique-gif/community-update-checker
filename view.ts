@@ -2,7 +2,10 @@ import { ItemView, MarkdownRenderer, Menu, apiVersion, setIcon } from 'obsidian'
 import type { WorkspaceLeaf } from 'obsidian';
 
 import type { RowAction } from './src/api.ts';
-import { guideUrl, inspectUrl } from './src/inspect.ts';
+import { guideUrl, inspectUrl, scorecardUrl } from './src/inspect.ts';
+import { handedEvent, isWarning } from './src/owners.ts';
+import { ownerFlag, ownerLine, ownerNote, repoUrl } from './src/owners-ui.ts';
+import type { OwnerEvent } from './src/owners.ts';
 import { formatAge } from './src/health.ts';
 import { SNOOZE_DAYS } from './src/holds.ts';
 import { getLocale, t } from './src/i18n.ts';
@@ -215,6 +218,10 @@ export class UpdatesView extends ItemView {
         if (f === 'stale') flags.createEl('a', { cls: 'puc-inspect puc-help', text: t('flag.staleHelp'), href: guideUrl(getLocale()) });
       }
       if (r.health.removedReason) row.createDiv({ cls: 'puc-note', text: t('view.reason', { reason: r.health.removedReason }) });
+      for (const e of r.owner) {
+        flags.createSpan({ cls: `puc-flag puc-flag-owner-${e.kind}`, text: ownerFlag(e) });
+        this.ownerLinks(row.createDiv({ cls: `puc-note ${isWarning(e) ? 'puc-owner-warn' : ''}`, text: `${ownerLine(e)} ` }), e);
+      }
       this.alternatives(row, r);
     }, t('view.healthEmpty'));
 
@@ -227,6 +234,17 @@ export class UpdatesView extends ItemView {
    * A closed list of the author's other plugins that are not installed. Fixed list, no network;
    * a button only opens that plugin's page in Obsidian. Turned off with a setting.
    */
+  /** The two repositories of an owner change as plain links, so the user can look at both. */
+  private ownerLinks(parent: HTMLElement, e: OwnerEvent): void {
+    const repos = e.fromRepo === e.toRepo ? [e.toRepo] : [e.fromRepo, e.toRepo];
+    repos.forEach((repo, i) => {
+      if (i > 0) parent.appendText(' · ');
+      const a = parent.createEl('a', { text: repo, href: repoUrl(repo) });
+      a.setAttr('target', '_blank');
+      a.setAttr('rel', 'noopener');
+    });
+  }
+
   /** "Active alternatives:" links for a stale or removed plugin; nothing when there is none left to suggest. */
   private alternatives(row: HTMLElement, r: PluginReport): void {
     const installed = this.host.installedIds();
@@ -430,6 +448,12 @@ export class UpdatesView extends ItemView {
     inspect.setAttr('target', '_blank');
     inspect.setAttr('rel', 'noopener');
     inspect.setAttr('aria-label', t('view.inspectLabel', { name: r.plugin.name }));
+    if (r.repo) {
+      const card = line.createEl('a', { cls: 'puc-inspect', text: t('view.scorecard'), href: scorecardUrl(r.plugin.id) });
+      card.setAttr('target', '_blank');
+      card.setAttr('rel', 'noopener');
+      card.setAttr('aria-label', t('view.scorecardLabel', { name: r.plugin.name }));
+    }
     return line;
   }
 
@@ -479,6 +503,9 @@ export class UpdatesView extends ItemView {
     this.snoozeButton(actions, r);
     const skip = actions.createEl('button', { text: t('view.ignore') });
     skip.addEventListener('click', () => void this.host.ignore(r.plugin.id, r.update?.available ?? ''));
+
+    const handed = handedEvent(r.owner);
+    if (handed) this.ownerLinks(row.createDiv({ cls: 'puc-note puc-owner-warn', text: `${ownerNote(handed)} ` }), handed);
 
     this.inspectionBlock(row, r);
 

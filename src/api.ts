@@ -148,14 +148,35 @@ export interface InspectionSummary {
   readonly obfuscated: boolean;
 }
 
+/** A change of the account behind a plugin's directory entry, as Update Radar saw it. Facts, not a verdict. */
+export interface OwnerChange {
+  readonly id: string;
+  /**
+   * `moved`: the account changed, the author name did not. `handed`: both changed ("changed hands").
+   * `archived`: the new account has "archive" in its name. `maintained`: after `archived`, the
+   * repository left the archive or got a new release.
+   */
+  readonly kind: 'moved' | 'handed' | 'archived' | 'maintained';
+  /** GitHub `owner/name` before and after (equal for `maintained` after a release). */
+  readonly fromRepo: string;
+  readonly toRepo: string;
+  /** The author name the directory showed before and after. */
+  readonly fromAuthor: string;
+  readonly toAuthor: string;
+  /** When Update Radar saw it (ms epoch). */
+  readonly at: number;
+}
+
 export interface UpdateRadarApiV1 {
   readonly apiVersion: 1;
-  /** Minor version: `1` since Update Radar 0.6.0 (adds `install`), `2` since 0.10.0 (adds `getInspection`). Missing on 0.5.x. */
+  /** Minor version: `1` since Update Radar 0.6.0 (adds `install`), `2` since 0.10.0 (adds `getInspection`), `3` since 0.16.0 (adds `ownerChanges`). Missing on 0.5.x. */
   readonly apiMinor?: number;
   /** The last check, a copy. Empty before the first check. */
   reports(): readonly ReportSummary[];
   /** New in 1.2. What the pending update of `id` to `version` changes, or null when it was not inspected (off, not yet done, or it failed). A copy. */
   getInspection(id: string, version: string): InspectionSummary | null;
+  /** New in 1.3. The owner changes of installed plugins seen in the last 90 days, newest first. A copy. Empty before the first check, and for a plugin Update Radar saw for the first time. */
+  ownerChanges(): readonly OwnerChange[];
   /** Listens for an event. Listeners are not awaited and a failing one affects nobody else. */
   on<E extends keyof UpdateRadarEvents>(event: E, listener: (payload: UpdateRadarEvents[E]) => void | Promise<void>): Disposer;
   /** Runs `handler` before every install. Registering an id again replaces it. */
@@ -184,8 +205,8 @@ export interface UpdateRadarApiV1 {
 }
 
 export const API_VERSION = 1;
-/** 1.1: `install`. */
-export const API_MINOR = 2;
+/** 1.1: `install`. 1.2: `getInspection`. 1.3: `ownerChanges`. */
+export const API_MINOR = 3;
 
 /** Longest a `beforeInstall` handler may take before Update Radar goes on without it. */
 export const BEFORE_INSTALL_TIMEOUT_MS = 20_000;
@@ -205,6 +226,7 @@ export interface ApiHost {
   busy(): boolean;
   refresh(): void;
   inspection(id: string, version: string): InspectionSummary | null;
+  owners(): readonly OwnerChange[];
 }
 
 export interface Extensions {
@@ -401,6 +423,7 @@ export function createExtensions(log: (message: string, error: unknown) => void,
           const found = host.inspection(id, version);
           return found ? Object.freeze({ ...found, gained: [...found.gained], lost: [...found.lost], newHosts: [...found.newHosts], mentioned: [...found.mentioned], manifest: found.manifest.map((m) => ({ ...m })) }) : null;
         },
+        ownerChanges: () => (closed ? [] : host.owners().map((o) => Object.freeze({ ...o }))),
         on,
         beforeInstall,
         rowActions,

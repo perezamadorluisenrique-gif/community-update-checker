@@ -20,12 +20,15 @@ import { gainedLines, parseInspections } from './src/inspect-ui.ts';
 import type { InspectionState } from './src/inspect-ui.ts';
 import type { Comparison } from './src/inspect.ts';
 import { applyExtHolds, buildReports, newerVersions, pendingUpdates } from './src/report.ts';
-import { DAY_MS, MAX_SNOOZE_DAYS, WAIT_DAYS, nextSeen, parseMinAgeDays, parseSeen, parseSnoozed, pruneSnoozed } from './src/holds.ts';
+import { DAY_MS, MAX_SNOOZE_DAYS, NEW_INSTALL_MIN_AGE_DAYS, WAIT_DAYS, initialMinAgeDays, nextSeen, parseSeen, parseSnoozed, pruneSnoozed } from './src/holds.ts';
 import type { Holds, SeenEntry } from './src/holds.ts';
 import type { PluginReport, ReportInputs } from './src/report.ts';
 import { buildIndex, findAlternatives } from './src/alternatives.ts';
 import type { Alternative } from './src/alternatives.ts';
 import { STALE_DAYS } from './src/health.ts';
+import { EMPTY_OWNERS, handedEvent, observeOwners, parseOwners, recentOwnerEvents } from './src/owners.ts';
+import type { OwnerEvent, OwnerListing, OwnerState } from './src/owners.ts';
+import { ownerNote } from './src/owners-ui.ts';
 import { parseCandidates, parseDirectory, parseManifest, parseRelease, parseRemoved, parseStats, parseUpdated } from './src/sources.ts';
 import type { ReleaseInfo, RemoteManifest } from './src/sources.ts';
 import { t } from './src/i18n.ts';
@@ -80,7 +83,7 @@ interface Settings extends HintSettings {
   themeHolds: ThemeHolds;
 }
 
-const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, undo: {}, snoozed: {}, seen: {}, minAgeDays: 0, lastChecked: 0, includePrereleases: false, checkThemes: true, showMore: true, inspectUpdates: true, confirmGains: true, trackCapabilities: true, weeklySummary: false, lastDigestWeek: '', themeHolds: { ignored: {}, snoozed: {}, seen: {} }, ...HINT_DEFAULTS, proHintShown: {} };
+const DEFAULT_SETTINGS: Settings = { checkOnStartup: true, everyHours: 6, statusBar: true, ignored: {}, undo: {}, snoozed: {}, seen: {}, minAgeDays: NEW_INSTALL_MIN_AGE_DAYS, lastChecked: 0, includePrereleases: false, checkThemes: true, showMore: true, inspectUpdates: true, confirmGains: true, trackCapabilities: true, weeklySummary: false, lastDigestWeek: '', themeHolds: { ignored: {}, snoozed: {}, seen: {} }, ...HINT_DEFAULTS, proHintShown: {} };
 
 /** Where Update Radar shows a Pro tip; each is the `ref` of the Pro page it opens. */
 export type ProTipPlace = 'ur-update-all' | 'ur-rollback';
@@ -93,6 +96,8 @@ interface DirectoryCache {
   repos: Record<string, string>;
   removed: Record<string, string>;
   updated: Record<string, number>;
+  /** The author name the directory shows, by plugin id. Missing in a cache from before 0.16. */
+  authors?: Record<string, string>;
   /** Active alternatives for the stale or removed plugins among them, by plugin id. Missing in a cache from before 0.13. */
   alts?: Record<string, Alternative[]>;
 }
@@ -105,6 +110,8 @@ interface Stored extends Settings {
   capabilities?: CapabilityHistory;
   /** Installed versions seen last time and the plugin changes seen since (for the weekly summary). */
   versionState?: VersionState;
+  /** Where each installed plugin's directory entry points and the account changes seen (0.16). */
+  owners?: OwnerState;
 }
 
 export default class PluginUpdateCheckerPlugin extends Plugin implements Host, RollbackHost {
@@ -119,6 +126,9 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
   private capHistory: CapabilityHistory = {};
   private capScan: Promise<void> | null = null;
   private versionState: VersionState = { versions: {}, log: [] };
+  private owners: OwnerState = EMPTY_OWNERS;
+  /** When the removed list was last looked at before an install (ms epoch). */
+  private removedCheckedAt = 0;
   private capScanAgain = false;
   private capsModal: CapabilitiesModal | null = null;
   private loaded = false;
@@ -164,6 +174,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       busy: () => this.checking || this.updating,
       refresh: () => this.rebuildKeepingRemotes(),
       inspection: (id, version) => this.inspections.get(`${id}@${version}`) ?? null,
+      owners: () => this.ownerChanges(),
     });
     const data = (await this.loadData()) as Partial<Stored> | null;
     this.settings = {
@@ -173,7 +184,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       undo: parseUndo(data?.undo, Date.now()),
       snoozed: pruneSnoozed(parseSnoozed(data?.snoozed, Date.now()), null, Date.now()),
       seen: parseSeen(data?.seen),
-      minAgeDays: parseMinAgeDays(data?.minAgeDays),
+      minAgeDays: initialMinAgeDays(data),
       themeHolds: parseThemeHolds(data?.themeHolds, Date.now()),
       checkThemes: data?.checkThemes !== false,
       ...cleanHintSettings(data),
@@ -188,8 +199,10 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     delete (this.settings as Partial<Stored>).capabilities;
     delete (this.settings as Partial<Stored>).inspections;
     delete (this.settings as Partial<Stored>).cache;
+    delete (this.settings as Partial<Stored>).owners;
     this.capHistory = parseHistory(data?.capabilities);
     this.versionState = parseState(data?.versionState, Date.now());
+    this.owners = parseOwners(data?.owners, Date.now());
     this.loaded = true;
     // A plugin installed or rolled back through Update Radar is read again at once.
     this.api?.on('installed', () => {
@@ -249,7 +262,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       const done = key ? this.inspections.get(key) : null;
       if (key && done) inspections[key] = done;
     }
-    const stored: Stored = { ...this.settings, cache: this.cache ?? undefined, inspections, capabilities: this.capHistory, versionState: this.versionState };
+    const stored: Stored = { ...this.settings, cache: this.cache ?? undefined, inspections, capabilities: this.capHistory, versionState: this.versionState, owners: this.owners };
     await this.saveData(stored);
   }
 
@@ -491,7 +504,10 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     const items: ConfirmItem[] = [];
     for (const r of list) {
       const s = this.inspectionOf(r);
-      if (s?.kind === 'done' && s.result.gained.length) items.push({ plugin: r.plugin.name, version: r.update?.available ?? '', lines: gainedLines(s.result) });
+      if (s?.kind === 'done' && s.result.gained.length) {
+        const handed = handedEvent(r.owner);
+        items.push({ plugin: r.plugin.name, version: r.update?.available ?? '', lines: gainedLines(s.result), note: handed ? ownerNote(handed) : '' });
+      }
     }
     if (!items.length) return true;
     return new CapabilityConfirmModal(this.app, items, list.length).ask();
@@ -532,7 +548,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
 
   private async loadDirectory(installedIds: string[], descriptions: ReadonlyMap<string, string> = new Map()): Promise<DirectoryCache> {
     const c = this.cache;
-    const fresh = c && c.alts && Date.now() - c.fetchedAt < DIRECTORY_MAX_AGE_MS && installedIds.every((id) => id in c.repos);
+    const fresh = c && c.alts && c.authors && Date.now() - c.fetchedAt < DIRECTORY_MAX_AGE_MS && installedIds.every((id) => id in c.repos);
     if (c && fresh) return c;
     const [dir, removed, statsJson] = await Promise.all([
       this.fetchJson(`${RAW}community-plugins.json`),
@@ -543,7 +559,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     const removedMap = parseRemoved(removed);
     const updatedMap = parseUpdated(statsJson);
     const alts: Record<string, Alternative[]> = {};
-    const next: DirectoryCache = { fetchedAt: Date.now(), repos: {}, removed: {}, updated: {}, alts };
+    const next: DirectoryCache = { fetchedAt: Date.now(), repos: {}, removed: {}, updated: {}, authors: {}, alts };
     const candidates = parseCandidates(dir);
     const stats = parseStats(statsJson);
     const index = buildIndex(candidates);
@@ -552,6 +568,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     for (const id of installedIds) {
       // '' marks "checked, not in the directory", so the next check does not refetch for it.
       next.repos[id] = directory.get(id)?.repo ?? '';
+      next.authors![id] = directory.get(id)?.author ?? '';
       const r = removedMap.get(id);
       if (r !== undefined) next.removed[id] = r;
       const u = updatedMap.get(id);
@@ -565,6 +582,52 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     }
     this.cache = next;
     return next;
+  }
+
+  /** Compares the directory entries of the installed plugins with the ones seen before (see `src/owners.ts`). */
+  private observeOwners(cache: DirectoryCache, installedIds: string[], now: number): void {
+    const listings = new Map<string, OwnerListing>();
+    for (const id of installedIds) {
+      const repo = cache.repos[id];
+      if (repo) listings.set(id, { repo, author: cache.authors?.[id] ?? '' });
+    }
+    this.owners = observeOwners(this.owners, listings, new Map(Object.entries(cache.updated)), new Set(installedIds), now);
+  }
+
+  /** What `api.ownerChanges` returns: every recent event of the installed plugins, newest first. */
+  private ownerChanges(): OwnerEvent[] {
+    const all: OwnerEvent[] = [];
+    for (const list of this.ownerEvents(Date.now()).values()) all.push(...list);
+    return all.sort((a, b) => b.at - a.at);
+  }
+
+  /** The owner events of the last 90 days, by plugin id. */
+  private ownerEvents(now: number): Map<string, OwnerEvent[]> {
+    const out = new Map<string, OwnerEvent[]>();
+    for (const id of new Set(this.owners.events.map((e) => e.id))) {
+      const events = recentOwnerEvents(this.owners, id, now);
+      if (events.length) out.set(id, events);
+    }
+    return out;
+  }
+
+  /**
+   * Looks at the removed list once more before installing. The list read for the check is used
+   * when it is from today; an older one is fetched again (one small file) and, if that fails, the
+   * old answer stands. Returns the directory's reason ('' if none) when the plugin was removed.
+   */
+  private async removedSince(id: string): Promise<string | null> {
+    const c = this.cache;
+    const age = Date.now() - Math.max(c?.fetchedAt ?? 0, this.removedCheckedAt);
+    if (c && age < DIRECTORY_MAX_AGE_MS) return id in c.removed ? c.removed[id] : null;
+    try {
+      const removed = parseRemoved(await this.fetchJson(`${RAW}community-plugins-removed.json`));
+      this.removedCheckedAt = Date.now();
+      if (c) for (const known of Object.keys(c.repos)) if (removed.has(known)) c.removed[known] = removed.get(known) ?? '';
+      return removed.has(id) ? (removed.get(id) ?? '') : null;
+    } catch {
+      return c && id in c.removed ? c.removed[id] : null;
+    }
   }
 
   async check(manual: boolean): Promise<void> {
@@ -594,6 +657,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       await Promise.all(Array.from({ length: PARALLEL }, worker));
 
       const now = Date.now();
+      this.observeOwners(cache, installed.map((p) => p.id), now);
       this.settings.seen = nextSeen(this.settings.seen, newerVersions(installed, remotes, apiVersion), now);
       this.settings.snoozed = pruneSnoozed(this.settings.snoozed, new Set(installed.map((p) => p.id)), now);
       this.reports = this.build({
@@ -602,6 +666,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
         removed: new Map(Object.entries(cache.removed)),
         updated: new Map(Object.entries(cache.updated)),
         alternatives: new Map(Object.entries(cache.alts ?? {})),
+        owners: this.ownerEvents(now),
         remotes,
         appVersion: apiVersion,
         holds: this.holds(),
@@ -753,6 +818,11 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
   async update(report: PluginReport, bulk = 1, confirmed = false): Promise<boolean> {
     const remote = report.update?.remote;
     if (!remote || !report.repo || this.updating) return false;
+    const removedReason = await this.removedSince(report.plugin.id);
+    if (removedReason !== null) {
+      new Notice(t('notice.removedBeforeInstall', { plugin: report.plugin.name, reason: removedReason || '-' }));
+      return false;
+    }
     if (!confirmed && !(await this.confirmGains([report]))) return false;
     if (this.updating) return false;
     this.updating = true;
@@ -862,6 +932,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       removed: new Map(Object.entries(c.removed)),
       updated: new Map(Object.entries(c.updated)),
       alternatives: new Map(Object.entries(c.alts ?? {})),
+      owners: this.ownerEvents(Date.now()),
       remotes,
       appVersion: apiVersion,
       holds: this.holds(),

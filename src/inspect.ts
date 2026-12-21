@@ -10,6 +10,12 @@ export function inspectUrl(id: string): string {
   return `${INSPECTOR}?q=${encodeURIComponent(id)}`;
 }
 
+// The "Obsidian's scorecard" link on each row: the plugin's own page in Obsidian's community directory, which
+// shows the checks Obsidian runs on every release. Built from the plugin id; nothing is requested until a click.
+export function scorecardUrl(id: string): string {
+  return `https://community.obsidian.md/plugins/${encodeURIComponent(id)}`;
+}
+
 // "How to tell" next to a "No release in 2+ years" flag: the guide on our own site, in Spanish for a Spanish
 // interface and in English otherwise. A plain link: nothing is requested until the user clicks it.
 const GUIDE = 'https://perezamadorluisenrique-gif.github.io/plugin-inspector/';

@@ -6,6 +6,8 @@ export interface DirectoryEntry {
   id: string;
   name: string;
   repo: string;
+  /** The author name the directory shows; '' when it gives none. */
+  author?: string;
 }
 
 export interface RemoteManifest {
@@ -34,7 +36,7 @@ export function parseDirectory(json: unknown): Map<string, DirectoryEntry> {
     if (!isObject(item)) continue;
     const id = str(item.id);
     const repo = str(item.repo);
-    if (id && /^[\w.-]+\/[\w.-]+$/.test(repo)) out.set(id, { id, name: str(item.name) || id, repo });
+    if (id && /^[\w.-]+\/[\w.-]+$/.test(repo)) out.set(id, { id, name: str(item.name) || id, repo, author: str(item.author) });
   }
   return out;
 }

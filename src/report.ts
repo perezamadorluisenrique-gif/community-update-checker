@@ -7,6 +7,8 @@ import type { Holds } from './holds.ts';
 import type { Hold, HoldQuery } from './api.ts';
 import type { Alternative } from './alternatives.ts';
 import type { DirectoryEntry, RemoteManifest } from './sources.ts';
+import { isWarning } from './owners.ts';
+import type { OwnerEvent } from './owners.ts';
 
 export interface PluginReport {
   plugin: InstalledPlugin;
@@ -19,6 +21,8 @@ export interface PluginReport {
   failed: boolean;
   /** Active plugins that do the same job, for a stale or removed plugin; empty otherwise. */
   alternatives: Alternative[];
+  /** Changes of the directory entry's account in the last 90 days, newest first (see `owners.ts`). */
+  owner: OwnerEvent[];
 }
 
 export interface ReportInputs {
@@ -30,6 +34,8 @@ export interface ReportInputs {
   remotes: ReadonlyMap<string, RemoteManifest | null>;
   /** Alternatives worked out when the directory was read, by plugin id. */
   alternatives?: ReadonlyMap<string, readonly Alternative[]>;
+  /** The recent owner events of each plugin, by plugin id. */
+  owners?: ReadonlyMap<string, readonly OwnerEvent[]>;
   appVersion: string;
   holds: Holds;
   now: number;
@@ -46,6 +52,7 @@ export function buildReports(src: ReportInputs): PluginReport[] {
       update: remote ? { ...classifyUpdate(plugin, remote, src.appVersion, src.holds, src.now), remote } : null,
       health: classifyHealth(plugin.id, { listed, removed: src.removed, updated: src.updated }, src.now),
       alternatives: [...(src.alternatives?.get(plugin.id) ?? [])],
+      owner: [...(src.owners?.get(plugin.id) ?? [])],
       failed: !!entry && src.remotes.has(plugin.id) && remote === null,
     };
   });
@@ -72,10 +79,14 @@ export function pendingUpdates(reports: readonly PluginReport[]): PluginReport[]
   return reports.filter((r) => r.update?.state === 'update');
 }
 
-/** Plugins worth a second look, worst first: removed, then stale, then not from the directory. */
+/**
+ * Plugins worth a second look, worst first: removed, then changed hands or moved to an archive,
+ * then stale, then not from the directory, then a plain move or a plugin kept again.
+ */
 export function healthConcerns(reports: readonly PluginReport[]): PluginReport[] {
-  const weight = (r: PluginReport) => (r.health.flags.includes('removed') ? 0 : r.health.flags.includes('stale') ? 1 : 2);
-  return reports.filter((r) => r.health.flags.length > 0).sort((a, b) => weight(a) - weight(b) || a.plugin.name.localeCompare(b.plugin.name));
+  const warned = (r: PluginReport) => r.owner.some(isWarning);
+  const weight = (r: PluginReport) => (r.health.flags.includes('removed') ? 0 : warned(r) ? 1 : r.health.flags.includes('stale') ? 2 : r.health.flags.length ? 3 : 4);
+  return reports.filter((r) => r.health.flags.length > 0 || r.owner.length > 0).sort((a, b) => weight(a) - weight(b) || a.plugin.name.localeCompare(b.plugin.name));
 }
 
 /**
