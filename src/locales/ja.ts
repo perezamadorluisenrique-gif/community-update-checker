@@ -35,6 +35,7 @@ const ja: Messages = {
   'error.mainEmpty': 'そのリリースの main.js が空です。',
   'error.noInstaller': 'このバージョンの Obsidian ではプラグインのインストーラーを利用できません。',
   'error.noVersion': 'そのリリースにはバージョンがありません。',
+  'error.installRefused': 'Obsidian はインストールできませんでした。',
   'error.noLoader': 'このバージョンの Obsidian ではプラグインローダーを利用できません。',
   'error.manifestInvalidJson': 'そのリリースの manifest.json は有効な JSON ではありません。',
   'error.manifestInvalid': 'そのリリースの manifest.json は無効です。',

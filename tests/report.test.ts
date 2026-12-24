@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { DAY_MS, NO_HOLDS } from '../src/holds.ts';
-import { buildReports, healthConcerns, newerVersions, pendingUpdates } from '../src/report.ts';
+import { atInstalledVersions, buildReports, healthConcerns, newerVersions, pendingUpdates } from '../src/report.ts';
 import type { ReportInputs } from '../src/report.ts';
 import type { RemoteManifest } from '../src/sources.ts';
 
@@ -131,4 +131,14 @@ test('the hold is asked with the installed and available versions and when the r
 
 test('classifyUpdate itself never returns held', () => {
   assert.notEqual(classifyUpdate({ id: 'a', name: 'a', version: '1.0.0' }, m('2.0.0'), '1.9.0', NO_HOLDS, NOW).state, 'held');
+});
+
+test('a list read before an install takes the versions Obsidian has now', () => {
+  const before = [
+    { id: 'a', version: '1.0.0' },
+    { id: 'b', version: '1.0.0' },
+  ];
+  const now = atInstalledVersions(before, [{ id: 'a', version: '1.1.0' }, { id: 'new', version: '9.0.0' }]);
+  assert.deepEqual(now, [{ id: 'a', version: '1.1.0' }, { id: 'b', version: '1.0.0' }]);
+  assert.deepEqual(atInstalledVersions(before, null), before);
 });

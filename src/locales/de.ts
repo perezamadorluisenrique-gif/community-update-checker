@@ -37,6 +37,7 @@ const de: Messages = {
   'error.mainEmpty': 'Die main.js in diesem Release ist leer.',
   'error.noInstaller': 'Diese Version von Obsidian stellt den Erweiterungs-Installer nicht bereit.',
   'error.noVersion': 'Das Release hat keine Version.',
+  'error.installRefused': 'Obsidian konnte es nicht installieren.',
   'error.noLoader': 'Diese Version von Obsidian stellt den Erweiterungs-Loader nicht bereit.',
   'error.manifestInvalidJson': 'Die manifest.json in diesem Release ist kein gültiges JSON.',
   'error.manifestInvalid': 'Die manifest.json in diesem Release ist ungültig.',

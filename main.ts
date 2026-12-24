@@ -19,7 +19,7 @@ import type { VersionState } from './src/digest.ts';
 import { gainedLines, parseInspections } from './src/inspect-ui.ts';
 import type { InspectionState } from './src/inspect-ui.ts';
 import type { Comparison } from './src/inspect.ts';
-import { applyExtHolds, buildReports, newerVersions, pendingUpdates } from './src/report.ts';
+import { applyExtHolds, atInstalledVersions, buildReports, newerVersions, pendingUpdates } from './src/report.ts';
 import { DAY_MS, MAX_SNOOZE_DAYS, NEW_INSTALL_MIN_AGE_DAYS, WAIT_DAYS, initialMinAgeDays, nextSeen, parseSeen, parseSnoozed, pruneSnoozed } from './src/holds.ts';
 import type { Holds, SeenEntry } from './src/holds.ts';
 import type { PluginReport, ReportInputs } from './src/report.ts';
@@ -657,11 +657,13 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       await Promise.all(Array.from({ length: PARALLEL }, worker));
 
       const now = Date.now();
+      // An update may have finished while the releases were being read.
+      const current = atInstalledVersions(installed, listInstalled(this.app));
       this.observeOwners(cache, installed.map((p) => p.id), now);
-      this.settings.seen = nextSeen(this.settings.seen, newerVersions(installed, remotes, apiVersion), now);
+      this.settings.seen = nextSeen(this.settings.seen, newerVersions(current, remotes, apiVersion), now);
       this.settings.snoozed = pruneSnoozed(this.settings.snoozed, new Set(installed.map((p) => p.id)), now);
       this.reports = this.build({
-        installed,
+        installed: current,
         directory: new Map(Object.entries(cache.repos).filter(([, repo]) => repo).map(([id, repo]) => [id, { id, name: id, repo }])),
         removed: new Map(Object.entries(cache.removed)),
         updated: new Map(Object.entries(cache.updated)),
@@ -759,7 +761,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
         console.warn('update-radar: could not apply the updated theme', e);
       }
       this.themeReports = this.themeReports.map((r) =>
-        r === report && r.update ? { ...r, theme: { ...r.theme, version: files.version }, update: { ...r.update, state: 'current' as const } } : r,
+        r.theme.name === name && r.update ? { ...r, theme: { ...r.theme, version: files.version }, update: { ...r.update, state: 'current' as const } } : r,
       );
       new Notice(t('notice.themeUpdated', { theme: name, version: files.version }));
       return true;
@@ -843,11 +845,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
         this.updatedNotice(intent.id, report.plugin.name, remote.version, bulk);
       }
       // Updating this plugin reloads it from inside the call: this instance is already unloaded.
-      if (!self) {
-        this.reports = this.reports.map((r) =>
-          r === report && r.update ? { ...r, plugin: { ...r.plugin, version: remote.version }, update: { ...r.update, state: 'current' as const } } : r,
-        );
-      }
+      if (!self) this.rebuildKeepingRemotes();
       return true;
     } catch (e) {
       new Notice(t('notice.updateFailed', { plugin: report.plugin.name, reason: e instanceof Error ? e.message : String(e) }));
@@ -927,7 +925,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     const c = this.cache;
     if (!c) return;
     this.reports = this.build({
-      installed: this.reports.map((r) => r.plugin),
+      installed: atInstalledVersions(this.reports.map((r) => r.plugin), listInstalled(this.app)),
       directory: new Map(Object.entries(c.repos).filter(([, repo]) => repo).map(([id, repo]) => [id, { id, name: id, repo }])),
       removed: new Map(Object.entries(c.removed)),
       updated: new Map(Object.entries(c.updated)),
@@ -1029,7 +1027,9 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
 
   /** Plugins that can be rolled back: installed and listed in the directory, so their GitHub repository is known. */
   rollbackTargets(): Target[] {
-    return this.reports.filter((r) => r.repo).map((r) => ({ id: r.plugin.id, name: r.plugin.name, version: r.plugin.version, repo: r.repo }));
+    const listed = this.reports.filter((r) => r.repo);
+    const now = atInstalledVersions(listed.map((r) => r.plugin), listInstalled(this.app));
+    return listed.map((r, i) => ({ id: r.plugin.id, name: r.plugin.name, version: now[i].version, repo: r.repo }));
   }
 
   /** Opens the version list for one plugin, or says why it cannot. */
@@ -1116,10 +1116,11 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       // Reloading this plugin unloads it, and its listeners with it: tell them first.
       if (self) this.extensions.emit('installed', installed);
       this.reports = this.reports.map((r) => (r.plugin.id === target.id ? { ...r, plugin: { ...r.plugin, version: manifestVersion } } : r));
-      if (!self) this.rebuildKeepingRemotes();
       try {
         // Reloading this plugin unloads it from inside the call; nothing after this relies on `this`.
         await reloadPlugin(this.app, target.id);
+        // Only now does Obsidian know the new version, which is what the rebuilt list reads.
+        if (!self) this.rebuildKeepingRemotes();
       } catch (e) {
         new Notice(t('notice.reloadFailed', { plugin: target.name, reason: e instanceof Error ? e.message : String(e), version: manifestVersion }));
       }

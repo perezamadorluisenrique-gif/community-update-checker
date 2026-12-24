@@ -35,6 +35,7 @@ const zh: Messages = {
   'error.mainEmpty': '该发行版中的 main.js 为空。',
   'error.noInstaller': '此版本的 Obsidian 未提供插件安装器。',
   'error.noVersion': '该发行版没有版本号。',
+  'error.installRefused': 'Obsidian 未能安装。',
   'error.noLoader': '此版本的 Obsidian 未提供插件加载器。',
   'error.manifestInvalidJson': '该发行版中的 manifest.json 不是有效的 JSON。',
   'error.manifestInvalid': '该发行版中的 manifest.json 无效。',
