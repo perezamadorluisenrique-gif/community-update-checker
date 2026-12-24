@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.16.2
+
+- New README opening with a short demo, and a clearer description. The README no longer mentions a free trial of the Pro version, which does not exist.
+
 ## 0.16.1
 
 - Fixed: **Go back** could do nothing after updating a plugin, when a check was running or the list changed while the update was installing. The list now always shows the version Obsidian has installed.

@@ -1,9 +1,9 @@
 {
   "id": "update-radar",
   "name": "Update Radar",
-  "version": "0.16.1",
+  "version": "0.16.2",
   "minAppVersion": "1.7.2",
-  "description": "Checks your community add-ons for updates in the background, shows release notes, rolls back a bad update in one click and flags abandoned ones. A successor to Update Tracker.",
+  "description": "Update your community add-ons without fear: see what changes first, go back in one click if something breaks, and spot the abandoned ones.",
   "author": "Siulved54",
   "authorUrl": "https://github.com/perezamadorluisenrique-gif",
   "isDesktopOnly": false

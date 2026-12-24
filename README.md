@@ -1,8 +1,28 @@
 # Update Radar
 
-Checks your installed community plugins and themes for updates in the background, shows what changed, lets you undo an update in one click, and tells you which plugins look abandoned. A successor to Plugin Update Tracker, which has not had a release in over a year.
+Updating your plugins shouldn't feel like a gamble. See what changes first, and if an update breaks something, go back in one click.
 
-Everything here is free. An optional paid companion, [Update Radar Pro](https://perezamadorluisenrique-gif.github.io/pro/update-radar/?ref=readme-top) (one-time payment, 14-day free trial), adds a copy before every update, undo for a whole update session and a safe start after a broken update; see [Pro](#pro).
+[![Install free](https://raw.githubusercontent.com/perezamadorluisenrique-gif/community-update-checker/main/docs/install-free.svg)](https://obsidian.md/plugins?id=update-radar)
+
+![Three plugins waiting for an update; the release notes of one are opened, it is updated, and one click on "Go back" restores the version it had](https://raw.githubusercontent.com/perezamadorluisenrique-gif/community-update-checker/main/docs/cover.gif)
+
+Free and open source, on desktop and mobile. Checks plugins and themes in the background, and spots the abandoned ones.
+
+## Update Radar Pro: your plugins, back to a day that worked
+
+[![Time Machine: a line of days with a button to put all plugins back to the versions of December 19](https://raw.githubusercontent.com/perezamadorluisenrique-gif/community-update-checker/main/docs/pro.png)](https://plugins.bolsterfy.com/plugins/update-radar-pro?ref=readme-update-radar)
+
+- **Time Machine.** Restore points saved from the day you install it. Pick one from when everything worked and your plugins go back to it.
+- **Undo a whole update session**, choosing which plugins go back and which stay.
+- **Safe start.** If an update breaks the next start of Obsidian, it offers to go back.
+
+[![See Update Radar Pro](https://raw.githubusercontent.com/perezamadorluisenrique-gif/community-update-checker/main/docs/see-pro.svg)](https://plugins.bolsterfy.com/plugins/update-radar-pro?ref=readme-update-radar)
+
+**$24, one-time payment.** No subscription: it is yours to keep on up to 3 devices, with a year of updates. For Obsidian on a computer. It adds to the free plugin, so install that one first.
+
+## What it does
+
+Checks your installed community plugins and themes for updates in the background, shows what changed, lets you undo an update in one click, and tells you which plugins look abandoned. A successor to Plugin Update Tracker, which has not had a release in over a year.
 
 **Three things, inside your vault, where the plugins are installed:**
 
@@ -31,8 +51,6 @@ To see which plugins slow down Obsidian's start, use Obsidian's own measurement 
 Formerly "Plugin Update Checker" and, briefly, "Community Update Checker"; renamed because the directory does not allow the word "plugin" in a name and the second name was already taken by an earlier submission.
 
 Obsidian only looks for plugin updates when you open **Settings → Community plugins → Check for updates**. This plugin does it for you, every few hours, and puts the answer in the status bar.
-
-**Interface languages:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) and Русский, following Obsidian's language setting. A translation that reads wrong? [Open an issue](https://github.com/perezamadorluisenrique-gif/community-update-checker/issues/new/choose) with the text and what it should say.
 
 ## What you get
 
@@ -148,13 +166,15 @@ Registering the same `id` again replaces the earlier registration. Everything an
 
 ## Pro
 
-[Update Radar Pro](https://perezamadorluisenrique-gif.github.io/pro/update-radar/) is an optional paid companion (one-time payment, 14-day free trial): a copy of each plugin before it updates, undo of a whole update session with a choice per plugin, a safe start after an update that breaks Obsidian, restore points, a guided search for the plugin that breaks something, and a lock file to make another vault match this one. Everything described above stays free in this plugin, and this plugin never needs Pro.
+[Update Radar Pro](https://plugins.bolsterfy.com/plugins/update-radar-pro?ref=readme-update-radar) is an optional paid companion (one-time payment): a copy of each plugin before it updates, undo of a whole update session with a choice per plugin, a safe start after an update that breaks Obsidian, restore points, a guided search for the plugin that breaks something, and a lock file to make another vault match this one. Everything described above stays free in this plugin, and this plugin never needs Pro.
 
 **Pro tips (static, inside this plugin only).** Update Radar shows a one-line tip about Update Radar Pro in two of its own places: in the updates view after **Update all** installs three or more updates, and in the **Install an earlier version** dialog. Each place shows its tip at most once every 14 days. The text is fixed and ships with the plugin: nothing is loaded from the internet, nothing is counted or sent, and **Learn more** only opens the Pro page in your browser. **Don't show again** on the tip, or the **Show Pro tips** setting, turns them all off for good.
 
 ## Installation
 
 In Obsidian, open **Settings → Community plugins → Browse** and search for "Update Radar".
+
+**Interface languages:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) and Русский, following Obsidian's language setting. A translation that reads wrong? [Open an issue](https://github.com/perezamadorluisenrique-gif/community-update-checker/issues/new/choose) with the text and what it should say.
 
 ## More plugins by Siulved54
 
