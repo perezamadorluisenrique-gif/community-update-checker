@@ -37,6 +37,7 @@ const es: Messages = {
   'error.mainEmpty': 'El main.js de esa versión está vacío.',
   'error.noInstaller': 'Esta versión de Obsidian no expone el instalador de complementos.',
   'error.noVersion': 'La versión no tiene número de versión.',
+  'error.installRefused': 'Obsidian no pudo instalarlo.',
   'error.noLoader': 'Esta versión de Obsidian no expone el cargador de complementos.',
   'error.manifestInvalidJson': 'El manifest.json de esa versión no es un JSON válido.',
   'error.manifestInvalid': 'El manifest.json de esa versión no es válido.',

@@ -60,6 +60,15 @@ export function buildReports(src: ReportInputs): PluginReport[] {
 }
 
 /**
+ * The same plugins as Obsidian has them now. A list read before an install, an update or a
+ * rollback keeps the old version; one that is no longer there stays as it was.
+ */
+export function atInstalledVersions<T extends { id: string; version: string }>(plugins: readonly T[], installed: readonly T[] | null): T[] {
+  const now = new Map((installed ?? []).map((p) => [p.id, p]));
+  return plugins.map((p) => now.get(p.id) ?? p);
+}
+
+/**
  * The plugins that have a newer release, for `nextSeen`: id -> that version, or
  * null where the manifest could not be read (a failed check proves nothing).
  */

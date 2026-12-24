@@ -35,6 +35,7 @@ const ko: Messages = {
   'error.mainEmpty': '해당 릴리스의 main.js가 비어 있습니다.',
   'error.noInstaller': '이 버전의 Obsidian은 플러그인 설치 기능을 제공하지 않습니다.',
   'error.noVersion': '해당 릴리스에는 버전이 없습니다.',
+  'error.installRefused': 'Obsidian에서 설치하지 못했습니다.',
   'error.noLoader': '이 버전의 Obsidian은 플러그인 로더를 제공하지 않습니다.',
   'error.manifestInvalidJson': '해당 릴리스의 manifest.json이 올바른 JSON이 아닙니다.',
   'error.manifestInvalid': '해당 릴리스의 manifest.json이 올바르지 않습니다.',

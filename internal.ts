@@ -9,7 +9,8 @@ import { t } from './src/i18n.ts';
 interface PluginManager {
   manifests: Record<string, PluginManifest>;
   enabledPlugins: Set<string>;
-  installPlugin(repo: string, version: string, manifest: PluginManifest): Promise<void>;
+  /** Resolves to false, after its own notice, when it could not install; it does not throw. */
+  installPlugin(repo: string, version: string, manifest: PluginManifest): Promise<unknown>;
 }
 
 function manager(app: App): PluginManager | null {
@@ -52,7 +53,7 @@ export async function installUpdate(app: App, repo: string, manifest: Record<str
   if (!pm) throw new Error(t('error.noInstaller'));
   const version = typeof manifest.version === 'string' ? manifest.version : '';
   if (!version) throw new Error(t('error.noVersion'));
-  await pm.installPlugin(repo, version, manifest as unknown as PluginManifest);
+  if ((await pm.installPlugin(repo, version, manifest as unknown as PluginManifest)) === false) throw new Error(t('error.installRefused'));
 }
 
 /** The folder a plugin lives in, as Obsidian recorded it, or the standard place. */

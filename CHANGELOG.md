@@ -4,6 +4,11 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.16.1
+
+- Fixed: **Go back** could do nothing after updating a plugin, when a check was running or the list changed while the update was installing. The list now always shows the version Obsidian has installed.
+- Fixed: when Obsidian could not install an update, Update Radar still said the plugin had been updated. Now it says the update failed and keeps offering it.
+
 ## 0.16.0
 
 - New: **who publishes it.** Update Radar now remembers the GitHub account and the author name behind each installed plugin's directory entry and, for 90 days, lists in **Plugin health** when the account changed (**Moved**, or **Changed hands** when the author name changed too), when the entry moved to an archive account (**Moved to an archive**) and when such a plugin is looked after again (**Maintained again**), with both repositories as links. An update of a plugin whose entry changed hands lately says so on its row and in the confirmation that appears when it gains capabilities. It uses the plugin list Update Radar already reads, with no new request, and the first reading of a plugin raises nothing. Facts, not a verdict. Translated into all nine languages.

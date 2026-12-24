@@ -37,6 +37,7 @@ const ptBR: Messages = {
   'error.mainEmpty': 'O main.js dessa versão está vazio.',
   'error.noInstaller': 'Esta versão do Obsidian não expõe o instalador de plugins.',
   'error.noVersion': 'A versão não tem número de versão.',
+  'error.installRefused': 'O Obsidian não conseguiu instalar.',
   'error.noLoader': 'Esta versão do Obsidian não expõe o carregador de plugins.',
   'error.manifestInvalidJson': 'O manifest.json dessa versão não é um JSON válido.',
   'error.manifestInvalid': 'O manifest.json dessa versão não é válido.',

@@ -37,6 +37,7 @@ const ru: Messages = {
   'error.mainEmpty': 'Файл main.js в этом релизе пуст.',
   'error.noInstaller': 'Эта версия Obsidian не предоставляет установщик плагинов.',
   'error.noVersion': 'У релиза нет версии.',
+  'error.installRefused': 'Obsidian не смог это установить.',
   'error.noLoader': 'Эта версия Obsidian не предоставляет загрузчик плагинов.',
   'error.manifestInvalidJson': 'Файл manifest.json в этом релизе не является корректным JSON.',
   'error.manifestInvalid': 'Файл manifest.json в этом релизе некорректен.',

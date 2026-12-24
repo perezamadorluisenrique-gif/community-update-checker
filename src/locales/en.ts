@@ -40,6 +40,7 @@ const en = {
   'error.mainEmpty': 'main.js in that release is empty.',
   'error.noInstaller': 'This version of Obsidian does not expose the plugin installer.',
   'error.noVersion': 'The release has no version.',
+  'error.installRefused': 'Obsidian could not install it.',
   'error.noLoader': 'This version of Obsidian does not expose the plugin loader.',
   'error.manifestInvalidJson': 'manifest.json in that release is not valid JSON.',
   'error.manifestInvalid': 'manifest.json in that release is not valid.',

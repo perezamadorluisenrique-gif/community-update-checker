@@ -37,6 +37,7 @@ const fr: Messages = {
   'error.mainEmpty': 'Le fichier main.js de cette version est vide.',
   'error.noInstaller': 'Cette version d’Obsidian n’expose pas l’installateur de modules.',
   'error.noVersion': 'La version n’a pas de numéro de version.',
+  'error.installRefused': 'Obsidian n’a pas pu l’installer.',
   'error.noLoader': 'Cette version d’Obsidian n’expose pas le chargeur de modules.',
   'error.manifestInvalidJson': 'Le fichier manifest.json de cette version n’est pas un JSON valide.',
   'error.manifestInvalid': 'Le fichier manifest.json de cette version n’est pas valide.',
