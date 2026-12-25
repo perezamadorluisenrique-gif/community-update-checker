@@ -5,7 +5,7 @@
 // - makes no network request and counts nothing; it only remembers when each place last showed its tip;
 // - shows each place's tip at most once every 14 days;
 // - gives the line a "Don't show again" button, and a setting turns every tip off for good;
-// - opens the public Pro page with `?ref=<place>` from "Learn more".
+// - opens the Pro page in the shop with `?ref=<place>` from "Learn more".
 // It never imports `obsidian`, so it runs under plain Node in the tests.
 
 const FOURTEEN_DAYS = 14 * 24 * 60 * 60 * 1000;
@@ -13,8 +13,8 @@ const FOURTEEN_DAYS = 14 * 24 * 60 * 60 * 1000;
 /** How long a place waits before it may show its tip again. */
 export const HINT_EVERY_MS = FOURTEEN_DAYS;
 
-/** The public Pro pages (they work even while the shop is closed). */
-export const PRO_PAGES = 'https://perezamadorluisenrique-gif.github.io/pro/';
+/** Product pages in the shop; each Pro lives at `<name>-pro`. */
+export const PRO_PAGES = 'https://plugins.bolsterfy.com/plugins/';
 
 /** The two fields Update Radar keeps in its settings for tips. */
 export interface HintSettings {
@@ -59,10 +59,10 @@ export function hintsOff(settings: HintSettings): HintSettings {
 	return { proHints: false, proHintShown: { ...settings.proHintShown } };
 }
 
-/** Public page of one Pro (`update-radar`...) with the place as `ref`. */
+/** Shop page of one Pro (`update-radar`...) with the place as `ref`. */
 export function hintUrl(page: string, place: string): string {
 	if (!isSlug(page) || !isSlug(place)) throw new Error(`Bad Pro page or place: ${page} ${place}`);
-	return `${PRO_PAGES}${page}/?ref=${place}`;
+	return `${PRO_PAGES}${page}-pro?ref=${place}`;
 }
 
 /** The words of one tip, taken from the plugin's own translations. */

@@ -4,6 +4,12 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.17.0
+
+- The updates view ends with one line about what Update Radar Pro adds; "Don't show again" hides it for good.
+- Pro links (the Pro tip and "Pro and templates" in settings) open the Pro page in the shop.
+- Fixed: the plugin did not load on iPhones with iOS older than 16.4.
+
 ## 0.16.2
 
 - New README opening with a short demo, and a clearer description. The README no longer mentions a free trial of the Pro version, which does not exist.

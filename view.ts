@@ -60,7 +60,7 @@ export interface Host {
   setThemeHold(name: string, change: ThemeHoldChange): Promise<void>;
   /** The Pro tip to show after "Update all", if any. */
   pendingTip: 'ur-update-all' | 'ur-rollback' | null;
-  drawProTip(parent: HTMLElement, place: 'ur-update-all' | 'ur-rollback'): void;
+  drawProTip(parent: HTMLElement, place: 'ur-update-all' | 'ur-rollback' | 'ur-view'): void;
   /** Ids of the plugins installed in the vault, enabled or not; empty when Obsidian does not say. */
   installedIds(): Set<string>;
   /** Whether to list the author's other plugins at the bottom. */
@@ -227,6 +227,8 @@ export class UpdatesView extends ItemView {
 
     this.undoSection(root, reports.filter((r) => r.repo));
     this.rollbackSection(root, reports.filter((r) => r.repo));
+    // One fixed line about what Pro adds, at the end. Never next to the "Update all" tip: one at a time.
+    if (!this.host.pendingTip) this.host.drawProTip(root, 'ur-view');
     this.moreSection(root);
   }
 

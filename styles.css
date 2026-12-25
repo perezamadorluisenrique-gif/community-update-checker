@@ -56,6 +56,8 @@
 	border-color: currentColor;
 }
 /* pro-hint:end */
+/* The fixed Pro line at the end of the view: quieter than a tip. */
+.puc-view .puc-pro-line { margin-top: var(--size-4-4); border-style: dashed; color: var(--text-muted); font-size: var(--font-ui-small); }
 .puc-more summary { cursor: pointer; font-weight: var(--font-semibold); color: var(--text-muted); }
 
 /* Phones: make the folding headings easy to tap (at least 32 px tall). */

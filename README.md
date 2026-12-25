@@ -130,7 +130,7 @@ The same caution applies: these are hints from reading the code, never a verdict
 | Ask before installing an update that gains capabilities | on | Update and Update all list the new capabilities and ask first. |
 | Keep track of what each plugin can do | on | Reads installed plugins' `main.js` in the background (no network) for **Show what each plugin can do**. |
 | Check themes too | on | Also checks the community themes installed in the vault. Nothing is requested for themes when none is installed. |
-| Show Pro tips | on | A one-line tip about Update Radar Pro in two places (see **Pro** below). Off hides them for good. |
+| Show Pro tips | on | One line about Update Radar Pro at the end of the updates view, and a tip in two places (see **Pro** below). Off hides them for good. |
 
 ## Extension API
 
@@ -168,7 +168,7 @@ Registering the same `id` again replaces the earlier registration. Everything an
 
 [Update Radar Pro](https://plugins.bolsterfy.com/plugins/update-radar-pro?ref=readme-update-radar) is an optional paid companion (one-time payment): a copy of each plugin before it updates, undo of a whole update session with a choice per plugin, a safe start after an update that breaks Obsidian, restore points, a guided search for the plugin that breaks something, and a lock file to make another vault match this one. Everything described above stays free in this plugin, and this plugin never needs Pro.
 
-**Pro tips (static, inside this plugin only).** Update Radar shows a one-line tip about Update Radar Pro in two of its own places: in the updates view after **Update all** installs three or more updates, and in the **Install an earlier version** dialog. Each place shows its tip at most once every 14 days. The text is fixed and ships with the plugin: nothing is loaded from the internet, nothing is counted or sent, and **Learn more** only opens the Pro page in your browser. **Don't show again** on the tip, or the **Show Pro tips** setting, turns them all off for good.
+**Pro tips (static, inside this plugin only).** Update Radar shows one line about Update Radar Pro at the end of its updates view. It also shows a one-line tip in two of its own places: in that view after **Update all** installs three or more updates (in place of the line at the end), and in the **Install an earlier version** dialog; each of these two shows at most once every 14 days. The text is fixed and ships with the plugin: nothing is loaded from the internet, nothing is counted or sent, and **Learn more** only opens the Pro page of the shop in your browser. **Don't show again**, or the **Show Pro tips** setting, turns them all off for good. Nothing is shown when Update Radar Pro is installed.
 
 ## Installation
 

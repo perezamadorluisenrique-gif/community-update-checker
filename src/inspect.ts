@@ -246,16 +246,17 @@ const FS_MODULE = moduleRe('fs|fs/promises|original-fs');
 const PROCESS_MODULE = moduleRe('child_process');
 const NET_MODULE = moduleRe('https?|net|tls|dgram|http2');
 
-// Patterns on the `code` view (comments and strings blanked).
+// Patterns on the `code` view (comments and strings blanked). None uses a lookbehind: one anywhere stops the
+// whole plugin from loading on iPhones before iOS 16.4, so "not preceded by" is written as a consumed character.
 /** fetch( as a global call: not a method (`x.fetch(`) unless the object is the global one. */
-const FETCH = /(?:(?<![\w$.])|\b(?:globalThis|window|self)\.)fetch\s*\(/g;
+const FETCH = /(?:^|[^\w$.]|\b(?:globalThis|window|self)\.)fetch\s*\(/g;
 /** The global fetch handed to a library (`globalThis.fetch.bind(globalThis)`, `fetch: window.fetch`). */
 const GLOBAL_FETCH = /\b(?:globalThis|window|self)\.fetch\b(?!\s*\()/;
 /** Obsidian's request()/requestUrl(), also minified as `(0,x.request)(`. */
-const OBSIDIAN_REQUEST = /(?<![\w$])requestUrl\s*\(|\.requestUrl\s*\)?\s*\(|\(\s*0\s*,\s*[\w$]+\.request\s*\)\s*\(|\b[\w$]*obsidian[\w$]*\.request\s*\(/;
+const OBSIDIAN_REQUEST = /(?:^|[^\w$])requestUrl\s*\(|\.requestUrl\s*\)?\s*\(|\(\s*0\s*,\s*[\w$]+\.request\s*\)\s*\(|\b[\w$]*obsidian[\w$]*\.request\s*\(/;
 const NETWORK_OBJECTS = /\bnew\s+(?:XMLHttpRequest|WebSocket|EventSource)\b|\bnavigator\.sendBeacon\s*\(/;
 const ELECTRON_SHELL = /\belectron\.shell\.(?!openExternal\b)\w+|\bshell\.(?:openPath|openItem|showItemInFolder)\s*\(/;
-const EVAL = /(?<![\w$.])eval\s*\(/g;
+const EVAL = /(^|[^\w$.])eval\s*\(/g;
 const NEW_FUNCTION = /\bnew\s+Function\s*\(/;
 const CLIPBOARD = /\bnavigator\.clipboard\b|\bclipboard\.(?:read|write)\w*\s*\(|\belectron\.clipboard\b|\bopenExternal\b/;
 
@@ -274,7 +275,10 @@ function closeParen(code: string, open: number): number {
 function hasEvalCall(code: string): boolean {
   EVAL.lastIndex = 0;
   for (let m = EVAL.exec(code); m; m = EVAL.exec(code)) {
-    const before = code.slice(Math.max(0, m.index - 12), m.index);
+    // The last character matched is "("; the next search may need it as the character before "eval".
+    EVAL.lastIndex -= 1;
+    const start = m.index + (m[1]?.length ?? 0);
+    const before = code.slice(Math.max(0, start - 12), start);
     if (/\bfunction\s*$/.test(before)) continue;
     const close = closeParen(code, m.index + m[0].length - 1);
     if (close !== -1 && /^\s*\{/.test(code.slice(close, close + 20))) continue;
@@ -287,6 +291,7 @@ function hasEvalCall(code: string): boolean {
 function hasWebFetch(code: string, kept: string): boolean {
   FETCH.lastIndex = 0;
   for (let m = FETCH.exec(code); m; m = FETCH.exec(code)) {
+    FETCH.lastIndex -= 1; // the "(" may be the character before the next "fetch"
     const arg = kept.slice(m.index + m[0].length, m.index + m[0].length + 12);
     if (/^\s*["'`](?:\/|app:\/\/)/.test(arg)) continue;
     return true;
