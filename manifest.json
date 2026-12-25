@@ -1,7 +1,7 @@
 {
   "id": "update-radar",
   "name": "Update Radar",
-  "version": "0.16.2",
+  "version": "0.17.0",
   "minAppVersion": "1.7.2",
   "description": "Update your community add-ons without fear: see what changes first, go back in one click if something breaks, and spot the abandoned ones.",
   "author": "Siulved54",

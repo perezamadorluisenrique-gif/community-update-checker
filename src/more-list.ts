@@ -8,4 +8,4 @@ export const PICKS: readonly MorePick[] = [
 ];
 
 /** The "Pro and templates" row of the settings block, or null for none. */
-export const PRO_PAGE: string | null = 'https://perezamadorluisenrique-gif.github.io/pro/?ref=more-update-radar';
+export const PRO_PAGE: string | null = 'https://plugins.bolsterfy.com/plugins/update-radar-pro?ref=more-update-radar';

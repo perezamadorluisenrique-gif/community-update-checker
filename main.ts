@@ -941,17 +941,25 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
 
   /** True when this place may show its Pro tip now; if so, remembers that it did (at most once every 14 days). */
   takeProTip(place: ProTipPlace): boolean {
-    if (!hintDue(this.settings, place)) return false;
+    if (this.hasPro() || !hintDue(this.settings, place)) return false;
     Object.assign(this.settings, markHintShown(this.settings, place));
     void this.saveSettings();
     return true;
   }
 
-  /** Draws one Pro tip at the end of `parent`: fixed text, a link to the public Pro page, and "Don't show again". */
-  drawProTip(parent: HTMLElement, place: ProTipPlace): void {
-    if (!this.settings.proHints) return;
-    const line = place === 'ur-update-all' ? t('proHint.updateAll') : t('proHint.rollback');
-    renderHint(parent, { line, more: t('proHint.more'), off: t('proHint.off') }, hintUrl('update-radar', place), () => this.proTipsOff());
+  private hasPro(): boolean {
+    return this.installedIds().has('update-radar-pro');
+  }
+
+  /**
+   * Draws one Pro line at the end of `parent`: fixed text, a link to Pro's page in the shop, and "Don't show
+   * again". `ur-view` is the line that stays at the end of the updates view; the other two are the timed tips.
+   */
+  drawProTip(parent: HTMLElement, place: ProTipPlace | 'ur-view'): void {
+    if (!this.settings.proHints || this.hasPro()) return;
+    const line = place === 'ur-update-all' ? t('proHint.updateAll') : place === 'ur-rollback' ? t('proHint.rollback') : t('proHint.view');
+    const box = renderHint(parent, { line, more: t('proHint.more'), off: t('proHint.off') }, hintUrl('update-radar', place), () => this.proTipsOff());
+    if (place === 'ur-view') box.addClass('puc-pro-line');
   }
 
   /** The tip the updates view shows after "Update all", if any; it goes away on the next check. */
@@ -961,6 +969,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     Object.assign(this.settings, hintsOff(this.settings));
     this.pendingTip = null;
     await this.saveSettings();
+    this.refreshViews();
   }
 
   /** "X updated to 1.1.0." with a "Go back to 1.0.0" button; a single update only, so "Update all" does not stack buttons. */
@@ -1343,7 +1352,10 @@ class UpdateCheckerSettingTab extends PluginSettingTab {
       this.plugin.themeReports = [];
       this.plugin.rebuildThemes();
     }
-    if (key === 'proHints' && value === false) this.plugin.pendingTip = null;
+    if (key === 'proHints') {
+      if (value === false) this.plugin.pendingTip = null;
+      this.plugin.refreshViews();
+    }
   }
 
   /** The pre-1.13 rendering, from the same text. Obsidian skips it once `getSettingDefinitions()` returns anything. */
