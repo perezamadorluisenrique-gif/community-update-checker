@@ -117,7 +117,7 @@ test('after a copy there is nothing left to copy except what was kept on purpose
   const { a, b, plan } = await setup();
   await applySetup(b.files, plan, defaultSelection(plan), 'Main', AT, null);
   const again = await planSetup(a.files, b.files, no, no);
-  assert.deepEqual(partsOf(again), [{ key: 'settings:beta', name: 'BETA', changes: 1, safe: false }], 'settings older than the plugin wait for the user');
+  assert.deepEqual(partsOf(again), [{ key: 'settings:beta', name: 'BETA', changes: 1, replaces: 1, safe: false, why: 'older' }], 'settings older than the plugin wait for the user');
 });
 
 test('undo leaves every byte as it was, new folders included', async () => {

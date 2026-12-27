@@ -173,8 +173,12 @@ export interface SetupPart {
   readonly key: string;
   readonly name: string;
   readonly changes: number;
-  /** False for settings that could mix two vaults (plugins that sync or publish) or that are really a list of notes. */
+  /** How many of those changes replace a value this vault already has. */
+  readonly replaces: number;
+  /** False for settings better left alone unless the user says so; `why` tells the reason. */
   readonly safe: boolean;
+  /** `syncs`: the plugin syncs or publishes the vault. `notes`: they are mostly a list of notes. `older`: they come from an older version than the one here. */
+  readonly why?: 'syncs' | 'notes' | 'older';
 }
 
 /**

@@ -4,6 +4,14 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## Unreleased
+
+- New: **Copy setup between vaults** (command, and button in the updates view; desktop only). Choose two vaults and see what would change: plugins, their settings, hotkeys, themes and appearance, and editor options, with each value before and after. Untick what should stay, copy, and undo it if you change your mind.
+- The passwords, API keys, tokens, licence keys and device ids that Update Radar recognises are never copied, and the window names the ones it left out.
+- Settings of plugins that sync or publish a vault, lists of notes, and settings from an older version of a plugin are left unticked, with the reason.
+- **This version can read and write files outside the vault, and this is why:** copying a setup means opening the `.obsidian` folder of the other vault. It happens only in that window, and it writes in the other vault only when you press **Copy** or **Undo this copy**. Your notes are not touched and nothing is sent. The README has the details.
+- New: the Extension API has `setup` (API 1.4, `apiMinor: 4`), which can write only into the vault that is open.
+
 ## 0.17.0
 
 - The updates view ends with one line about what Update Radar Pro adds; "Don't show again" hides it for good.

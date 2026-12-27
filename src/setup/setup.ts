@@ -428,14 +428,28 @@ export async function setupPrints(files: SetupFiles): Promise<Record<string, str
   return out;
 }
 
-/** The parts of a plan by the same names as `setupPrints`. `safe` is false for what `defaultSelection` leaves unticked. */
-export function partsOf(plan: Plan): { key: string; name: string; changes: number; safe: boolean }[] {
-  const out: { key: string; name: string; changes: number; safe: boolean }[] = [];
+export interface SetupPart {
+  key: string;
+  name: string;
+  changes: number;
+  /** How many of those changes replace a value the target already has. */
+  replaces: number;
+  /** False for what `defaultSelection` leaves unticked; `why` says the reason. */
+  safe: boolean;
+  why?: 'syncs' | 'notes' | 'older';
+}
+
+/** The parts of a plan by the same names as `setupPrints`. */
+export function partsOf(plan: Plan): SetupPart[] {
+  const out: SetupPart[] = [];
+  const replaced = (list: readonly Change[]) => list.filter((c) => c.from !== null).length;
   for (const p of plan.plugins) {
-    if (p.programOps.length || p.turn) out.push({ key: `plugin:${p.id}`, name: p.name, changes: 1, safe: true });
-    if (p.settingsOps.length) out.push({ key: `settings:${p.id}`, name: p.name, changes: p.settingsCount, safe: settingsAreSafe(p) });
+    if (p.programOps.length || p.turn) out.push({ key: `plugin:${p.id}`, name: p.name, changes: 1, replaces: p.current ? 1 : 0, safe: true });
+    if (!p.settingsOps.length) continue;
+    const why = p.syncs ? 'syncs' : p.aboutNotes ? 'notes' : p.program === 'newerHere' ? 'older' : undefined;
+    out.push({ key: `settings:${p.id}`, name: p.name, changes: p.settingsCount, replaces: replaced(p.settings), safe: settingsAreSafe(p), ...(why && { why }) });
   }
-  for (const s of ['hotkeys', 'appearance', 'editor'] as const) if (plan[s].ops.length) out.push({ key: s, name: s, changes: plan[s].changes.length, safe: true });
+  for (const s of ['hotkeys', 'appearance', 'editor'] as const) if (plan[s].ops.length) out.push({ key: s, name: s, changes: plan[s].changes.length, replaces: replaced(plan[s].changes), safe: true });
   return out;
 }
 
