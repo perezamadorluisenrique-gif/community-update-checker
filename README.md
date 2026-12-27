@@ -6,7 +6,7 @@ Updating your plugins shouldn't feel like a gamble. See what changes first, and 
 
 ![Three plugins waiting for an update; the release notes of one are opened, it is updated, and one click on "Go back" restores the version it had](https://raw.githubusercontent.com/perezamadorluisenrique-gif/community-update-checker/main/docs/cover.gif)
 
-Free and open source, on desktop and mobile. Checks plugins and themes in the background, and spots the abandoned ones.
+Free and open source, on desktop and mobile. Checks plugins and themes in the background, spots the abandoned ones, and copies your setup from one vault to another.
 
 ## Update Radar Pro: your plugins, back to a day that worked
 
@@ -71,6 +71,25 @@ Obsidian only looks for plugin updates when you open **Settings → Community pl
 - **Who publishes it.** Update Radar remembers, for each installed plugin from the directory, the GitHub account of its entry and the author name, and compares them at every directory read (no request of its own). For 90 days **Plugin health** lists what changed, with both repositories as links: **Moved** (another account, same author name), **Changed hands** (another account and another author name), **Moved to an archive** (an account with "archive" in its name, such as `community-archive`) and **Maintained again** (grey; a plugin that was moved to an archive and then left it or got a new release, with the account that maintains it). If a plugin whose entry changed hands has an update waiting, its row says so with the same facts, and the confirmation that appears when the update gains capabilities names it too. Update Radar learns of a change the first time it sees it after you install it; the first reading of each plugin only records it. The facts are the directory's: a changed author name can be a person who renamed their account, so this is a prompt to look at the two repositories, not a verdict. Every row also links **Obsidian's scorecard**, the plugin's page in Obsidian's own directory.
 - **Plugin health.** Flags plugins that were **removed from the directory** (with the reason), have had **no release in two or more years**, or are **not from the directory** (installed by hand or with BRAT). Next to a "No release in 2+ years" flag there is a "How to tell" link to [How to tell if an Obsidian plugin is abandoned](https://perezamadorluisenrique-gif.github.io/plugin-inspector/abandoned/). Check a whole plugin list in the browser: [Plugin Inspector](https://perezamadorluisenrique-gif.github.io/plugin-inspector/abandoned/#check).
 
+## Copy your setup to another vault
+
+Set up one vault, then give the others the same plugins, settings and hotkeys. Run **Copy setup between vaults** (desktop only), choose the two vaults, look at what changes, and copy.
+
+![The Copy setup between vaults window: from Personal to Work, three new plugins and one update, each with its settings, and "Not copied, for safety: apiKey"](https://raw.githubusercontent.com/perezamadorluisenrique-gif/community-update-checker/main/docs/copy-setup.png)
+
+- **You see it first.** Every plugin, setting and hotkey that would change, with its value before and after. Untick what should stay as it is. Nothing is written until you press **Copy**.
+- **What is copied:** plugins (with their version and whether they are on), their settings, hotkeys, themes, snippets and appearance, and editor and core plugin options.
+- **Passwords stay behind.** The passwords, API keys, tokens, licence keys and device ids that Update Radar recognises are never copied, and the window names each one it left out so you can type it yourself. It recognises them by the name of the setting and by the shape of the value, so a secret under a name that says nothing could be missed: have a look at the values before copying.
+- **What the other vault already has stays**: plugins only it has, its own hotkeys, its own passwords, and any plugin that is newer there.
+- **Left for you to decide** (unticked, with the reason): settings of plugins that sync or publish a vault, settings that are mostly a list of notes, and settings from an older version of a plugin.
+- **Undo this copy** puts back what was there. The last three copies are kept in `update-radar-setup`, inside the configuration folder of the vault that received them.
+
+It works in both directions. The vault that is not in this window has to be closed to copy into it, because Obsidian would write over the changes. Your notes are never read or changed, except to see whether a folder a setting mentions exists. Nothing is sent anywhere.
+
+## Files outside this vault
+
+**Copy setup between vaults reads, and when you ask it writes, the configuration folder (`.obsidian`) of another vault on your computer.** That is outside the vault you have open, so Obsidian's review and Update Radar's own check say that it can access files outside the vault. It happens only in that window, or when an extension calls `setup` (see **Extension API**), only in vaults Obsidian already lists on this computer, and it writes in the other vault only after you press **Copy** or **Undo this copy**. An extension can only write into the vault that is open. Nothing of this runs on phones and tablets.
+
 ## Network use
 
 **This plugin sends web requests, to GitHub only.** There is no analytics and no other service.
@@ -113,6 +132,7 @@ The same caution applies: these are hints from reading the code, never a verdict
 | Install an earlier version of a plugin | Choose a plugin, then one of its previous releases, and install it. |
 | Snooze updates of a plugin | Choose a plugin, then how long (1, 7, 30 or 90 days) to hide its updates. |
 | Insert this week's plugin summary | Puts the list of plugins that changed in the last 7 days at the cursor. |
+| Copy setup between vaults | Desktop only. Compares this vault with another one and copies plugins, settings, hotkeys and appearance. See **Copy your setup to another vault** above. |
 | Show what each plugin can do | Opens the table of installed plugins by capability, with "since version" and **Save as note**. |
 
 ## Settings
@@ -134,7 +154,7 @@ The same caution applies: these are hints from reading the code, never a verdict
 
 ## Extension API
 
-Other plugins can build on Update Radar. Version 1 (1.3 since Update Radar 0.16.0, `apiMinor: 3`) is available as `app.plugins.getPlugin('update-radar').api`; a plugin that loads before Update Radar waits for the workspace event `update-radar:api-ready`, which carries the same object. The types are in [`src/api.ts`](src/api.ts), a file with no imports that can be copied as it is. `apiVersion` only goes up on a breaking change. The API sends nothing anywhere, and it does nothing until a plugin calls it.
+Other plugins can build on Update Radar. Version 1 (1.4 since Update Radar 0.18.0, `apiMinor: 4`) is available as `app.plugins.getPlugin('update-radar').api`; a plugin that loads before Update Radar waits for the workspace event `update-radar:api-ready`, which carries the same object. The types are in [`src/api.ts`](src/api.ts), a file with no imports that can be copied as it is. `apiVersion` only goes up on a breaking change. The API sends nothing anywhere, and it does nothing until a plugin calls it.
 
 | Call | What it does |
 |---|---|
@@ -148,6 +168,7 @@ Other plugins can build on Update Radar. Version 1 (1.3 since Update Radar 0.16.
 | `install(id, version)` | New in 1.1. Installs exactly that version of a directory plugin from its GitHub release, installed or not, and leaves it turned off. Update Radar always asks the user first, in its own window (plugin, version and repository), so nothing installs in silence; the answer is `{ ok, error? }` and it never throws. `beforeInstall` handlers run only for a plugin that is already installed. Check `typeof api.install === 'function'` to support 0.5.x. |
 | `getInspection(id, version)` | New in 1.2 (Update Radar 0.10.0, `apiMinor: 2`). What the pending update changes, from the inspection: `gained` and `lost` capabilities, `newHosts`, `manifest` changes, `sizeRatio`, `obfuscated`; or `null` when it was not inspected. Hints, not a verdict. Check `typeof api.getInspection === 'function'`. Since 0.11.0 hold providers are asked again once an inspection finishes. |
 | `ownerChanges()` | New in 1.3 (Update Radar 0.16.0, `apiMinor: 3`). The owner changes of installed plugins seen in the last 90 days, newest first: `id`, `kind` (`moved`, `handed`, `archived` or `maintained`), `fromRepo`, `toRepo`, `fromAuthor`, `toAuthor` and `at`. Facts from the directory, not a verdict; empty until the first check. Check `typeof api.ownerChanges === 'function'`. |
+| `setup` | New in 1.4 (Update Radar 0.18.0, `apiMinor: 4`), desktop only. `vaults()` lists the vaults of this computer, `compare(from)` says what differs, `copy(from, keys)` copies the parts you name into the vault that is open, and `undo(id)` puts them back. It never writes in another vault, and passwords, keys and device ids are left out as in the window. Check `api.setup`. |
 | `busy()`, `refresh()` | Whether a check or install is running; redraw the list from the last check (no network). |
 
 Registering the same `id` again replaces the earlier registration. Everything an extension registered is dropped when Update Radar unloads, so register again on `update-radar:api-ready`.

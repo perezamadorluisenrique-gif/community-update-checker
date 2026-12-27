@@ -32,6 +32,9 @@ import { ownerNote } from './src/owners-ui.ts';
 import { parseCandidates, parseDirectory, parseManifest, parseRelease, parseRemoved, parseStats, parseUpdated } from './src/sources.ts';
 import type { ReleaseInfo, RemoteManifest } from './src/sources.ts';
 import { t } from './src/i18n.ts';
+import { canShareSetup } from './disk.ts';
+import { setupApi } from './setup-api.ts';
+import { SetupModal } from './setup-modal.ts';
 import { isNewer } from './src/version.ts';
 import { moreDefinitions, renderMore } from './src/more-link.ts';
 import { THEMES_URL, THEME_CSS, buildThemeReports, changeThemeHold, checkedNotice, downloadTheme, fetchThemeTargets, listInstalledThemes, nextThemeHolds, parseThemeDirectory, parseThemeHolds, pendingThemes, statusText, writeThemeFiles } from './src/themes.ts';
@@ -175,6 +178,7 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
       refresh: () => this.rebuildKeepingRemotes(),
       inspection: (id, version) => this.inspections.get(`${id}@${version}`) ?? null,
       owners: () => this.ownerChanges(),
+      setup: setupApi(this.app),
     });
     const data = (await this.loadData()) as Partial<Stored> | null;
     this.settings = {
@@ -222,6 +226,16 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     this.addCommand({ id: 'show-capabilities', name: t('command.capabilities'), icon: 'shield', callback: () => this.openCapabilities() });
     this.addCommand({ id: 'weekly-summary', name: t('command.weeklySummary'), icon: 'calendar-days', editorCallback: (editor) => this.insertWeeklySummary(editor) });
     this.addCommand({ id: 'update-all-themes', name: t('command.updateAllThemes'), icon: 'palette', callback: () => void this.updateAllThemes() });
+    this.addCommand({
+      id: 'copy-setup',
+      name: t('command.setup'),
+      icon: 'copy-check',
+      checkCallback: (checking) => {
+        const open = this.openSetup;
+        if (open && !checking) open();
+        return open !== null;
+      },
+    });
     this.addSettingTab(new UpdateCheckerSettingTab(this.app, this));
 
     this.applyStatusBar();
@@ -340,6 +354,11 @@ export default class PluginUpdateCheckerPlugin extends Plugin implements Host, R
     }
     this.settings.lastDigestWeek = key;
     await this.saveSettings();
+  }
+
+  /** Null when this Obsidian cannot reach other vaults (phones, tablets): the view then shows no button. */
+  get openSetup(): (() => void) | null {
+    return canShareSetup(this.app) ? () => new SetupModal(this.app).open() : null;
   }
 
   /** The "What each plugin can do" window; starts a read of anything new first. */

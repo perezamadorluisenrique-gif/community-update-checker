@@ -167,9 +167,46 @@ export interface OwnerChange {
   readonly at: number;
 }
 
+/** One part of a setup that differs between two vaults. */
+export interface SetupPart {
+  /** `plugin:<id>` (its files, version and switch), `settings:<id>`, `hotkeys`, `appearance` or `editor`. */
+  readonly key: string;
+  readonly name: string;
+  readonly changes: number;
+  /** How many of those changes replace a value this vault already has. */
+  readonly replaces: number;
+  /** False for settings better left alone unless the user says so; `why` tells the reason. */
+  readonly safe: boolean;
+  /** `syncs`: the plugin syncs or publishes the vault. `notes`: they are mostly a list of notes. `older`: they come from an older version than the one here. */
+  readonly why?: 'syncs' | 'notes' | 'older';
+}
+
+/**
+ * Copies plugins, settings, hotkeys and appearance from another vault of this computer into this one.
+ * It never writes in another vault. Passwords, keys and device ids are left out, always.
+ */
+export interface SetupApi {
+  /** The vaults Obsidian knows on this computer. Empty on phones and tablets. */
+  vaults(): readonly { readonly id: string; readonly name: string; readonly path: string; readonly open: boolean; readonly current: boolean }[];
+  /**
+   * What differs from the vault `from`, and one print for each part of both vaults (same keys as `parts`),
+   * which only changes when that part does (`plugin:<id>` is its version followed by `+` on or `-` off;
+   * times such as `lastCheck` do not count in settings). Only reads. Rejects when the vault cannot be read.
+   */
+  compare(from: string): Promise<{ readonly parts: readonly SetupPart[]; readonly there: Readonly<Record<string, string>>; readonly here: Readonly<Record<string, string>> }>;
+  /**
+   * Copies exactly those parts from the vault `from`, saving first what they replace. Resolves to the id
+   * for `undo` and the names of plugins that did not start, or to null when there was nothing to copy.
+   * If a write fails everything goes back and it rejects.
+   */
+  copy(from: string, keys: readonly string[]): Promise<{ readonly id: string; readonly notStarted: readonly string[] } | null>;
+  /** Puts back what a copy replaced. The last three copies can be undone. */
+  undo(id: string): Promise<void>;
+}
+
 export interface UpdateRadarApiV1 {
   readonly apiVersion: 1;
-  /** Minor version: `1` since Update Radar 0.6.0 (adds `install`), `2` since 0.10.0 (adds `getInspection`), `3` since 0.16.0 (adds `ownerChanges`). Missing on 0.5.x. */
+  /** Minor version: `1` since Update Radar 0.6.0 (adds `install`), `2` since 0.10.0 (adds `getInspection`), `3` since 0.16.0 (adds `ownerChanges`), `4` since 0.18.0 (adds `setup`). Missing on 0.5.x. */
   readonly apiMinor?: number;
   /** The last check, a copy. Empty before the first check. */
   reports(): readonly ReportSummary[];
@@ -177,6 +214,8 @@ export interface UpdateRadarApiV1 {
   getInspection(id: string, version: string): InspectionSummary | null;
   /** New in 1.3. The owner changes of installed plugins seen in the last 90 days, newest first. A copy. Empty before the first check, and for a plugin Update Radar saw for the first time. */
   ownerChanges(): readonly OwnerChange[];
+  /** New in 1.4. One setup for several vaults. */
+  readonly setup: SetupApi;
   /** Listens for an event. Listeners are not awaited and a failing one affects nobody else. */
   on<E extends keyof UpdateRadarEvents>(event: E, listener: (payload: UpdateRadarEvents[E]) => void | Promise<void>): Disposer;
   /** Runs `handler` before every install. Registering an id again replaces it. */
@@ -205,8 +244,8 @@ export interface UpdateRadarApiV1 {
 }
 
 export const API_VERSION = 1;
-/** 1.1: `install`. 1.2: `getInspection`. 1.3: `ownerChanges`. */
-export const API_MINOR = 3;
+/** 1.1: `install`. 1.2: `getInspection`. 1.3: `ownerChanges`. 1.4: `setup`. */
+export const API_MINOR = 4;
 
 /** Longest a `beforeInstall` handler may take before Update Radar goes on without it. */
 export const BEFORE_INSTALL_TIMEOUT_MS = 20_000;
@@ -227,6 +266,7 @@ export interface ApiHost {
   refresh(): void;
   inspection(id: string, version: string): InspectionSummary | null;
   owners(): readonly OwnerChange[];
+  setup: SetupApi;
 }
 
 export interface Extensions {
@@ -414,6 +454,13 @@ export function createExtensions(log: (message: string, error: unknown) => void,
       listeners.clear();
     },
     api: (host) => {
+      const gone = () => Promise.reject(new Error('update-radar: unloaded'));
+      const setup: SetupApi = Object.freeze({
+        vaults: () => (closed ? [] : host.setup.vaults()),
+        compare: (from: string) => (closed ? gone() : host.setup.compare(from)),
+        copy: (from: string, keys: readonly string[]) => (closed ? gone() : host.setup.copy(from, [...keys])),
+        undo: (id: string) => (closed ? gone() : host.setup.undo(id)),
+      });
       const api: UpdateRadarApiV1 = {
         apiVersion: API_VERSION,
         apiMinor: API_MINOR,
@@ -424,6 +471,7 @@ export function createExtensions(log: (message: string, error: unknown) => void,
           return found ? Object.freeze({ ...found, gained: [...found.gained], lost: [...found.lost], newHosts: [...found.newHosts], mentioned: [...found.mentioned], manifest: found.manifest.map((m) => ({ ...m })) }) : null;
         },
         ownerChanges: () => (closed ? [] : host.owners().map((o) => Object.freeze({ ...o }))),
+        setup,
         on,
         beforeInstall,
         rowActions,

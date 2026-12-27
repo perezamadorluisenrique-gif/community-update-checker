@@ -19,6 +19,7 @@ const host = (over: Partial<ApiHost> = {}): ApiHost => ({
   refresh: () => {},
   inspection: () => null,
   owners: () => [],
+  setup: { vaults: () => [], compare: async () => ({ parts: [], there: {}, here: {} }), copy: async () => null, undo: async () => {} },
   ...over,
 });
 
@@ -162,13 +163,28 @@ test('api.install is version 1.1, goes to the host and never throws', async () =
   const { ext } = setup();
   const asked: string[] = [];
   const api = ext.api(host({ install: async (id, v) => (asked.push(`${id}@${v}`), id === 'boom' ? Promise.reject(new Error('no disk')) : { ok: true }) }));
-  assert.equal(API_MINOR, 3);
+  assert.equal(API_MINOR, 4);
   assert.equal(api.apiMinor, API_MINOR);
   assert.deepEqual(await api.install('a', '1.2.3'), { ok: true });
   assert.deepEqual(await api.install('boom', '1.0.0'), { ok: false, error: 'no disk' });
   assert.equal((await api.install('', '1.0.0')).ok, false);
   assert.equal((await api.install('a', '')).ok, false);
   assert.deepEqual(asked, ['a@1.2.3', 'boom@1.0.0']);
+});
+
+test('api.setup goes to the host, and after unloading lists nothing and rejects', async () => {
+  const { ext } = setup();
+  const asked: string[] = [];
+  const vault = { id: 'a', name: 'A', path: '/a', open: false, current: false };
+  const api = ext.api(host({ setup: { vaults: () => [vault], compare: async () => ({ parts: [], there: {}, here: {} }), copy: async (from, keys) => (asked.push(`${from}:${keys.join()}`), { id: 'c', notStarted: [] }), undo: async () => {} } }));
+  assert.deepEqual(api.setup.vaults(), [vault]);
+  assert.deepEqual(await api.setup.copy('a', ['hotkeys', 'editor']), { id: 'c', notStarted: [] });
+  assert.deepEqual(asked, ['a:hotkeys,editor']);
+  ext.close();
+  assert.deepEqual(api.setup.vaults(), []);
+  await assert.rejects(api.setup.copy('a', ['hotkeys']), /unloaded/);
+  await assert.rejects(api.setup.compare('a'), /unloaded/);
+  assert.equal(asked.length, 1);
 });
 
 test('api.install after Update Radar unloads does nothing', async () => {
