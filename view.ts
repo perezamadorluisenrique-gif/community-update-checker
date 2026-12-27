@@ -43,6 +43,8 @@ export interface Host {
   release(repo: string, version: string): Promise<ReleaseInfo | null>;
   /** Releases after `installed` up to `available`, newest first; empty when they cannot be listed. */
   changesSince(repo: string, installed: string, available: string): Promise<ReleaseEntry[]>;
+  /** Opens "One setup for all your vaults"; null where it cannot work. */
+  readonly openSetup: (() => void) | null;
   /** Opens the list of earlier versions of one plugin. */
   rollback(id: string): void;
   /** The version the last update of a plugin can be undone to, or null. */
@@ -124,6 +126,8 @@ export class UpdatesView extends ItemView {
       all.disabled = this.host.checking || this.host.updating;
       all.addEventListener('click', () => void this.host.updateAll());
     }
+    const setup = this.host.openSetup;
+    if (setup) bar.createEl('button', { cls: 'puc-setup-open', text: t('view.setup') }).addEventListener('click', setup);
     root.createDiv({
       cls: 'puc-meta',
       text: this.host.lastChecked ? t('view.lastChecked', { when: new Date(this.host.lastChecked).toLocaleString() }) : t('view.notCheckedYet'),

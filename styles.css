@@ -78,3 +78,37 @@
 .puc-go-back {
   margin-top: var(--size-4-2);
 }
+
+/* One setup for all your vaults. */
+.puc-bar { flex-wrap: wrap; }
+.puc-setup { width: min(720px, 95vw); }
+.puc-setup-pick { display: flex; flex-wrap: wrap; align-items: end; gap: var(--size-4-2); margin: var(--size-4-3) 0; }
+.puc-setup-field { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: var(--size-4-1); }
+.puc-setup-field select { width: 100%; }
+.puc-setup-label { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.puc-setup-body { display: flex; flex-direction: column; gap: var(--size-4-3); }
+.puc-setup-busy { opacity: 0.5; pointer-events: none; }
+.puc-setup-section { border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); padding: var(--size-4-2) var(--size-4-3); }
+.puc-setup-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--size-4-2); min-height: 28px; }
+.puc-setup-check input { flex: none; margin: 0; }
+.puc-setup-head { font-weight: var(--font-semibold); }
+.puc-setup-filter { width: 100%; margin: var(--size-4-1) 0; }
+.puc-setup-group-title { margin-top: var(--size-4-3); color: var(--text-muted); font-size: var(--font-ui-smaller); font-weight: var(--font-semibold); }
+.puc-setup-status:not(:empty) { margin-bottom: var(--size-4-3); padding: var(--size-4-2) 0; color: var(--text-muted); }
+.puc-setup-status:focus { outline: none; }
+.puc-setup-off { opacity: 0.5; pointer-events: none; }
+.puc-setup-plugin { padding: var(--size-4-2) 0; border-top: 1px solid var(--background-modifier-border); }
+.puc-setup-name { font-weight: var(--font-medium); }
+.puc-setup-plugin > :not(.puc-setup-name) { margin-inline-start: var(--size-4-6); }
+.puc-setup-warn { color: var(--text-warning); }
+.puc-setup details summary { cursor: pointer; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.puc-setup-change { display: flex; flex-wrap: wrap; gap: 0 var(--size-4-3); padding: 2px 0; font-size: var(--font-ui-smaller); overflow-wrap: anywhere; }
+.puc-setup-key { flex: 1 1 200px; min-width: 0; }
+.puc-setup-values { flex: 1 1 200px; min-width: 0; }
+.puc-setup-old { color: var(--text-muted); }
+.puc-setup-foot { position: sticky; bottom: calc(-1 * var(--size-4-4)); margin-top: var(--size-4-3); padding: var(--size-4-3) 0; background: var(--modal-background); display: flex; flex-direction: column; gap: var(--size-4-3); }
+.puc-setup-foot:empty { display: none; }
+.puc-setup-undo, .puc-setup-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--size-4-2); }
+.puc-setup-actions > div, .puc-setup-undo > div { flex: 1 1 200px; min-width: 0; }
+/* After the plain status rule, which is as specific. */
+.puc-setup-status.puc-setup-done:not(:empty) { color: var(--text-normal); padding: var(--size-4-2) var(--size-4-3); border-inline-start: 3px solid var(--interactive-accent); background: var(--background-secondary); }
