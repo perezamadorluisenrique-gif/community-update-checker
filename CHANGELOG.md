@@ -4,7 +4,7 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
-## Unreleased
+## 0.18.0
 
 - New: **Copy setup between vaults** (command, and button in the updates view; desktop only). Choose two vaults and see what would change: plugins, their settings, hotkeys, themes and appearance, and editor options, with each value before and after. Untick what should stay, copy, and undo it if you change your mind.
 - The passwords, API keys, tokens, licence keys and device ids that Update Radar recognises are never copied, and the window names the ones it left out.
